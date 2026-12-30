@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- Keep tools within reach on phones with fixed bottom navigation. Tap or swipe the handle to resize the editing panel.
+- Switch tools on tablets with a side rail. Collapse the panel to give the preview more space.
+- Adjust sliders and numeric values side by side. Larger touch targets and distinct surfaces make it easier to work across light and dark themes.
+
 ## 1.3.0
 
 - Edit photos and text alongside a live badge preview. On phones, tap the active tab again to give the canvas more room.

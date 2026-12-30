@@ -7,7 +7,7 @@
 **Create submission-ready 512 × 512 PNG Ingress Mission Day badges from any photo, completely client-side.**
 
 [![Live App](https://img.shields.io/badge/live_app-md.ingress.observer-146c2e?style=flat-square&logo=googlechrome&logoColor=white)](https://md.ingress.observer/?sample)
-[![Release](https://img.shields.io/badge/release-v1.3.0-0ea5e9?style=flat-square)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v1.4.0-0ea5e9?style=flat-square)](CHANGELOG.md)
 [![React & MUI](https://img.shields.io/badge/React_19_·_MUI_9-007fff?style=flat-square&logo=mui&logoColor=white)](https://mui.com)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](wrangler.toml)
@@ -58,6 +58,14 @@ Everything (image decoding, canvas compositing, quality checks, and ZIP packagin
 </div>
 
 ---
+
+## Workspace
+
+On phones, tap **Images**, **Photo**, **Text** or **Export** at the bottom. Tap the active tool to close its panel. Tap or swipe the handle above the panel to resize it when space permits.
+
+Tablets put these tools on a left rail. The panel moves beside the preview in landscape. At 1200 CSS pixels and above, the image library and inspector stay visible on either side of the canvas.
+
+![Tablet workspace with a tool rail, preview and photo settings](docs/screenshots/tablet-light.png)
 
 ## Quick Guide
 
