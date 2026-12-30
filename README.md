@@ -1,292 +1,74 @@
-<div align="center">
-
-<img src="public/brand/icon-512.png" width="160" alt="Ingress Mission Day Badge Generator logo">
-
 # Ingress Mission Day Badge Generator
 
-**Create submission-ready 512 × 512 PNG Ingress Mission Day badges from any photo, completely client-side.**
+**Create a 512 × 512 PNG Ingress Mission Day badge from a photo, entirely in your browser.**
 
-[![Live App](https://img.shields.io/badge/live_app-md.ingress.observer-146c2e?style=flat-square&logo=googlechrome&logoColor=white)](https://md.ingress.observer/?sample)
+[![Live App](https://img.shields.io/badge/live_app-md.ingress.observer-146c2e?style=flat-square&logo=googlechrome&logoColor=white)](https://md.ingress.observer/)
 [![Release](https://img.shields.io/badge/release-v1.4.3-0ea5e9?style=flat-square)](CHANGELOG.md)
 [![React & MUI](https://img.shields.io/badge/React_19_·_MUI_9-007fff?style=flat-square&logo=mui&logoColor=white)](https://mui.com)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](wrangler.toml)
 [![License: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-22c55e?style=flat-square)](LICENSE)
 
-[Preview](#preview) · [Quick Guide](#quick-guide) · [Features](#features) · [Editor & Shortcuts](#editor--shortcuts) · [How It Works](#how-it-works) · [Development](#development) · [Deployment](#deployment) · [Architecture](#architecture) · [Privacy & Security](#privacy--security)
+[Try the Beijing sample](https://md.ingress.observer/?sample) or start with your own photo. The editor uses the template without a partner logo.
 
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png">
+  <img src="docs/screenshots/editor-light.png" alt="The Beijing skyline framed inside a Mission Day badge, with editing tools beside the preview">
+</picture>
 
----
+## Make your first badge
 
-A browser-based editor that frames photos inside the official **Ingress Mission Day** template (without partner logo), typesets the city or event name in **Orbitron**, runs pre-export checks, and outputs the **512 × 512 opaque PNG** required by Niantic Spatial.
+1. **Add a photo.** Drop it into the editor, paste it or use the file picker. For a HEIC or HEIF photo, export a JPEG first.
+2. **Frame the subject.** Drag the photo into place. Use **Fill** to cover the opening or **Fit** to see the entire photo. Check the corners after rotating.
+3. **Set the title.** Enter the city or event name in **Text**. If the title runs past the frame, try **Auto-fit size**. Check the 42px preview before settling on the spacing.
+4. **Export.** Confirm that you have permission to use the images commercially, then choose **Download PNG**. Send the resulting file through the event submission process yourself.
 
-Everything (image decoding, canvas compositing, quality checks, and ZIP packaging) runs locally in the browser on static assets with no upload server.
-
-> [!TIP]
-> **Use it online at [md.ingress.observer](https://md.ingress.observer)** with no install or sign-in required.
-> Open **[md.ingress.observer/?sample](https://md.ingress.observer/?sample)** (or click **Try a sample photo** inside the empty editor) to explore with bundled sample artwork preloaded.
-
----
-
-## Preview
-
-<div align="center">
-<table>
-  <tr>
-    <th align="center">Editor · Light</th>
-    <th align="center">Text Controls · Dark</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/editor-light.png" width="420" alt="Editor in light mode showing the Beijing sample photo on the Mission Day template"></td>
-    <td align="center"><img src="docs/screenshots/editor-dark.png" width="420" alt="Editor in dark mode showing the Text tab controls"></td>
-  </tr>
-</table>
-<table>
-  <tr>
-    <th align="center">繁體中文 · Light</th>
-    <th align="center">Mobile · Dark</th>
-    <th align="center">Exported 512 × 512 PNG</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/editor-zh-hant.png" width="420" alt="Editor in Traditional Chinese in light mode"></td>
-    <td align="center"><img src="docs/screenshots/mobile-dark.png" width="160" alt="Mobile single-column layout in dark mode"></td>
-    <td align="center"><img src="docs/screenshots/badge-sample.png" width="200" alt="Exported 512×512 PNG badge for BEIJING 2027"></td>
-  </tr>
-</table>
-<sub>Sample Beijing skyline artwork (<code>public/samples/beijing-skyline.svg</code>) is original artwork bundled under the MIT + NO CLAUDE License.</sub>
-</div>
-
----
-
-## Workspace
-
-On phones, tap **Images**, **Photo**, **Text** or **Export** at the bottom. Tap the active tool to close its panel. Tap or swipe the handle above the panel to resize it when space permits.
-
-Tablets put these tools on a left rail. The panel moves beside the preview in landscape. At 1200 CSS pixels and above, the image library and inspector stay visible on either side of the canvas.
-
-![Tablet workspace with a tool rail, preview and photo settings](docs/screenshots/tablet-light.png)
-
-## Quick Guide
-
-1. **Open the app** at **<https://md.ingress.observer>** on desktop or mobile.
-2. **Add one or more photos:** Drag and drop anywhere on the page, choose **Add images** or **Choose photos**, paste from your clipboard (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>V</kbd>), or load the sample scene.
-3. **Frame the photo:** Drag to reposition, scroll or pinch to zoom, and use <kbd>⌥ Option</kbd>/<kbd>Alt</kbd>+scroll or two-finger twist to rotate.
-4. **Set the title:** Open the **Text** tab and enter the city or event name (e.g., `BEIJING 2027`), adjusting weight, size, tracking, vertical offset, or color if needed.
-5. **Export:** Open the **Export** tab, confirm commercial-use rights for the imagery, and download either the active **512 × 512 PNG** or a numbered **ZIP** archive for multiple badges.
-
----
-
-## Features
-
-- **Broad Format Support:** Decodes JPEG, PNG, WebP, AVIF, GIF, BMP, ICO, and SVG (rasterized up to 2048 px) natively in the browser, with lazy-loaded fallbacks for **TIFF/DNG** ([`utif2`](https://github.com/photopea/UTIF.js)) and **PSD** composites ([`ag-psd`](https://github.com/Agamnentzar/ag-psd)). Formats are detected via magic bytes rather than file extensions, EXIF orientation is honored, and inputs are capped at 4096 px on the long edge (120 MP guard). **HEIC/HEIF** is recognized and rejected with a hint to convert to JPEG (on iPhone: *Settings › Camera › Formats › Most Compatible*).
-- **Direct Manipulation:** Pan, zoom (10%–1200% of cover scale), rotate, and flip horizontally or vertically using mouse, touch gestures, sliders, toolbar buttons, or keyboard shortcuts. Dragging magnetically snaps to edges and center; hold <kbd>⌥ Option</kbd>/<kbd>Alt</kbd> to bypass snapping.
-- **Template-Calibrated Typography:** Bundled **Orbitron** (`Regular`, `Medium`, `Bold`, `Black`), calibrated to Niantic Spatial's reference badge (`Bold`, `38.75 px`, `6.5 px` letter spacing, `ALL CAPS` in 800 × 800 template space). Custom per-character canvas layout guarantees identical tracking across browsers, with an **Auto-fit size** button whenever a title overflows.
-- **Pre-Export Checks & Live Previews:** Real-time checks warn about uncovered gaps, upscaling above `1.3×`, missing or overflowing text, and characters unsupported by Orbitron. Live previews render at `200 px`, `84 px`, and `42 px` alongside the editor.
-- **Batch Queue & Per-Image History:** Manage multiple images with drag or keyboard reordering, `Shift`/`⌘`/`Ctrl` multi-select, up to 100 undo/redo steps per photo, undoable deletions (8 s toast) and text resets (6 s toast), and numbered ZIP export (`01-MD-<city>-<image>.png`).
-- **Four Languages & Adaptive Theme:** Switch between **English** (default), **简体中文**, **繁體中文**, and **日本語** via the header menu or `?lang=` (`en`, `zh-Hans`, `zh-Hant`, `ja`). Supports Light, Dark, and System themes applied before first paint via [`public/color-scheme.js`](public/color-scheme.js) to prevent theme flashing.
-
----
-
-## Editor & Shortcuts
-
-### Responsive Workspace
-
-| Breakpoint | Layout |
+| On a phone | Exported PNG |
 | --- | --- |
-| **Desktop (`≥ 1200 px`)** | Three columns: **Images** list, interactive **Editor** canvas, and **Photo / Text / Export** inspector |
-| **Tablet (`900–1199 px`)** | Horizontal image strip above the editor, inspector docked on the right |
-| **Mobile (`< 900 px`)** | Live canvas, compact toolbar and collapsible Images, Photo, Text and Export tabs |
+| <img src="docs/screenshots/mobile-dark.png" width="170" alt="Phone editor with controls beneath the artwork"> | <img src="docs/screenshots/badge-sample.png" width="256" alt="Beijing 2027 badge with a skyline at dusk"> |
 
-- **Images**: Listed in ZIP order. Click to edit, `Shift`-click or `⌘`/`Ctrl`-click to multi-select, drag to reorder, remove with **×** or <kbd>Delete</kbd> (undoable).
-- **Editor**: Live canvas with floating toolbar for zoom, 90° rotation, flip, Fill / Fit / Center, Undo / Redo, and toggles for *show outside frame*, *guides*, and *snap*.
-- **Inspector**:
-  - **Photo:** Zoom, rotation, X/Y sliders, Fill / Fit / Center / Reset, placement checks, and background fill color.
-  - **Text:** City/event name, Reset (with Undo), ALL CAPS, weight, size, letter spacing, vertical position, color, text checks, and multi-size previews.
-  - **Export:** Output summary (`512 × 512 px · PNG`), commercial-use confirmation, single PNG download, selected/all ZIP downloads, ZIP filename preview list, and multi-size previews.
+On a phone, tap the active tool to collapse its panel and see more of the photo. On a [tablet](docs/screenshots/tablet-light.png), switch tools from the rail. The editor supports English, [繁體中文](https://md.ingress.observer/?lang=zh-Hant), [简体中文](https://md.ingress.observer/?lang=zh-Hans) and [日本語](https://md.ingress.observer/?lang=ja).
 
-### Keyboard Shortcuts
+## Prepare a set
 
-Shortcut hints adapt automatically to your OS (`⌘ ⌥ ⇧` on macOS/iPadOS; `Ctrl / Alt / Shift` on Windows/Linux) and are ignored while typing in text inputs.
+Add all the candidates to the image list. Each photo has its own edit history. Use Shift-click for a range or Cmd/Ctrl-click for individual images. Reorder the list before exporting selected badges or the whole set as a ZIP. The numbering follows the list order.
 
-| Action | macOS | Windows / Linux |
-| --- | --- | --- |
-| Add images | <kbd>⌘</kbd> <kbd>O</kbd> | <kbd>Ctrl</kbd>+<kbd>O</kbd> |
-| Download active badge (PNG) | <kbd>⌘</kbd> <kbd>S</kbd> | <kbd>Ctrl</kbd>+<kbd>S</kbd> |
-| Paste image(s) | <kbd>⌘</kbd> <kbd>V</kbd> | <kbd>Ctrl</kbd>+<kbd>V</kbd> |
-| Undo | <kbd>⌘</kbd> <kbd>Z</kbd> | <kbd>Ctrl</kbd>+<kbd>Z</kbd> |
-| Redo | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>Z</kbd> or <kbd>⌘</kbd> <kbd>Y</kbd> | <kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
-| Select all images | <kbd>⌘</kbd> <kbd>A</kbd> | <kbd>Ctrl</kbd>+<kbd>A</kbd> |
-| Toggle / range select in list | <kbd>⌘</kbd>-click / <kbd>⇧</kbd>-click | <kbd>Ctrl</kbd>-click / <kbd>Shift</kbd>-click |
-| Delete selected images | <kbd>Delete</kbd> or <kbd>⌫</kbd> | <kbd>Delete</kbd> or <kbd>Backspace</kbd> |
-| Reorder active image up / down | <kbd>⌥</kbd> <kbd>↑</kbd> / <kbd>↓</kbd> | <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> |
-| Nudge photo 1 px (10 px with Shift) | <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> (+ <kbd>⇧</kbd>) | <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> (+ <kbd>Shift</kbd>) |
-| Zoom in / out | <kbd>+</kbd> / <kbd>−</kbd> | <kbd>+</kbd> / <kbd>−</kbd> |
-| Rotate 1° (90° with Shift) | <kbd>[</kbd> / <kbd>]</kbd> (+ <kbd>⇧</kbd>) | <kbd>[</kbd> / <kbd>]</kbd> (+ <kbd>Shift</kbd>) |
-| Rotate with scroll wheel | <kbd>⌥</kbd>+scroll | <kbd>Alt</kbd>+scroll |
-| Drag without snapping | Hold <kbd>⌥</kbd> | Hold <kbd>Alt</kbd> |
-| Fill · Fit · Center | <kbd>F</kbd> · <kbd>G</kbd> · <kbd>C</kbd> | <kbd>F</kbd> · <kbd>G</kbd> · <kbd>C</kbd> |
-| Flip horizontal · vertical | <kbd>H</kbd> · <kbd>V</kbd> | <kbd>H</kbd> · <kbd>V</kbd> |
-
-> [!TIP]
-> Double-click any slider label to reset that control to its default value, and double-click the badge canvas to fill the image frame.
-
----
-
-## How It Works
-
-```mermaid
-flowchart LR
-    A["Image File"] --> B{"Magic-Byte Sniff"}
-    B -->|"JPEG · PNG · WebP · AVIF · GIF · BMP · ICO"| C["createImageBitmap"]
-    B -->|"SVG"| D["Rasterize via img (2048 px)"]
-    B -->|"TIFF / DNG"| E["utif2 (lazy)"]
-    B -->|"PSD"| F["ag-psd composite (lazy)"]
-    B -->|"HEIC / HEIF"| X["Rejected with JPEG hint"]
-    C --> G["Picture + Mip Pyramid"]
-    D --> G
-    E --> G
-    F --> G
-    G --> H["drawScene<br/>800 × 800 template space"]
-    H -->|"Stage · thumbnails · previews"| I["Canvas Display"]
-    H -->|"renderPng"| J["512 × 512 Opaque PNG"]
-    J -->|"fflate zipSync"| K["Numbered ZIP"]
-```
-
-Every surface (the main canvas, queue thumbnails, 200 / 84 / 42 px previews, and the exported PNG) renders through the exact same `drawScene` function, ensuring WYSIWYG parity.
-
-### Niantic Spatial Submission Alignment
-
-| Requirement | Implementation |
+| Action | Shortcut |
 | --- | --- |
-| **512 × 512 px dimensions** | Composited in `800 × 800` template coordinates and exported at `output: 512` from [`public/templates/templates.json`](public/templates/templates.json) |
-| **Opaque PNG output** | Exported as `image/png`; any uncovered edges inside the image frame fill with the chosen background color |
-| **Commercial-use rights** | Download buttons prompt and require confirming the commercial-use permission checkbox on the **Export** tab |
-| **Final approval** | Badges still go through Niantic Spatial's official Mission Day review process |
+| Add images / save active PNG | Cmd or Ctrl + O / S |
+| Undo / redo | Cmd/Ctrl + Z / Cmd/Ctrl + Shift + Z |
+| Move the photo | Arrow keys, with Shift for 10px steps |
+| Fill / fit / centre | F / G / C |
+| Zoom / rotate | + or − / [ or ] |
+| Flip horizontally / vertically | H / V |
+| Move an image in the list | Option or Alt + ↑ / ↓ |
+| Drag without snapping | Hold Option or Alt |
 
----
+Double-click a slider label to restore its default. If the export looks soft, reduce the zoom or start with a larger photo. If a character is missing, check the font warning before exporting.
 
-## Development
+## What stays on your device
 
-### Prerequisites
+The editor does not upload photos. It saves preferences such as language, theme and editor settings in local storage. Keep your original files and download finished badges before leaving the page. The browser may request interface fonts from Google Fonts.
 
-- **Node.js 24+ and npm**
+## Run locally
 
-### Setup & Commands
+Use Node.js 24 or later and the checked-in lockfile. From a fresh checkout:
 
 ```sh
-git clone https://github.com/imisshoenn/ingress-mission-day-badge-generator.git
-cd ingress-mission-day-badge-generator
 npm ci
+npm run dev
 ```
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
-| `npm run build` | Build the static bundle into `dist/` |
-| `npm run serve` | Build `dist/` and serve locally via `server.go` (`PORT`, default `3000`) |
-| `npm run start` | Serve an existing `dist/` build via `server.go` |
-| `npm run deploy` | Build and deploy to Cloudflare Workers (`wrangler deploy`) |
+Open the address printed by Vite and append `?sample` for a repeatable test. Change the crop, undo the change, switch languages and export a PNG. Confirm that the file is opaque and measures 512 × 512.
 
----
+Run `npm run typecheck` and `npm run build` to check the app and produce `dist/`. For a local production preview, run `go run .` with Go 1.25 or later. The [static server](server.go) defaults to port 3000 and reads `PORT`. For Cloudflare, review [wrangler.toml](wrangler.toml) and [the response headers](public/_headers) before running `npm run deploy`.
 
-## Deployment
+### Where an export comes from
 
-The build output in `dist/` is purely static and can be hosted on any static host or CDN.
+[Decoding](src/lib/decode.ts) prepares the image. [Geometry](src/lib/geometry.ts) handles positioning. [Rendering](src/lib/render.ts) combines the photo, template and type. [Exporting](src/lib/exporting.ts) writes the PNG or ZIP. When changing any of these, compare the editor, the smallest preview and the downloaded file.
 
-### Cloudflare Workers (Static Assets)
+## Artwork and licence
 
-Production is deployed to **[md.ingress.observer](https://md.ingress.observer)** via [`wrangler.toml`](wrangler.toml) with single-page-app fallback enabled and response headers defined in [`public/_headers`](public/_headers).
+This unofficial tool has no affiliation with Niantic Spatial. The [badge template](public/templates/md-without-partner.png) belongs to Niantic Spatial, Inc. and is excluded from the code licence. See [NOTICE](NOTICE) and the [font licence](public/fonts/OFL.txt).
 
-Deploy manually:
-
-```sh
-npm run deploy
-```
-
-Or automatically via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs, typechecks, and builds on every push/PR and deploys `master` when configured with:
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Repository Secret | API token using the **Edit Cloudflare Workers** template |
-| `CLOUDFLARE_ACCOUNT_ID` | Repository Variable | Target Cloudflare account ID |
-
-If `CLOUDFLARE_API_TOKEN` is unset, CI still runs typecheck and build and skips deployment with a warning.
-
-### Self-Hosting
-
-Run the included Go server (Go 1.25+):
-
-```sh
-npm run build && PORT=3000 npm run start
-```
-
-[`server.go`](server.go) guards against path traversal, handles SPA fallback to `index.html`, caches `assets/*` immutably, and sends strict security headers. Alternatively, serve `dist/` directly from Caddy, nginx, or any static file server with the same CSP headers.
-
-> [!NOTE]
-> The app enforces a strict CSP (`script-src 'self'`, `worker-src 'none'`, no `'unsafe-eval'`, no `'wasm-unsafe-eval'`, and no inline scripts). Preserve these headers when hosting behind a custom proxy or web server.
-
----
-
-## Architecture
-
-```text
-ingress-mission-day-badge-generator/
-├── public/
-│   ├── templates/            # md-without-partner.png (800×800) & templates.json
-│   ├── fonts/                # Orbitron TTF weights (SIL OFL) & fonts.json metrics/charset
-│   ├── samples/              # Bundled Beijing skyline SVG for ?sample / "Try a sample photo"
-│   ├── brand/                # App icons, logo, favicon-48, apple-touch-icon
-│   ├── color-scheme.js       # Pre-paint theme & language initializer
-│   └── _headers              # Cloudflare security & cache headers
-├── src/
-│   ├── lib/
-│   │   ├── decode.ts         # Magic-byte sniffing, native decode, lazy utif2/ag-psd, limits
-│   │   ├── render.ts         # Picture mip pyramid, drawScene, per-char Orbitron text, renderPng
-│   │   ├── geometry.ts       # Cover/fit math, area coverage check, focal zoom/rotate
-│   │   ├── store.ts          # Zustand store: items, per-image history, selection, toasts, prefs
-│   │   ├── scene.ts          # Validation checks, auto-fit sizing, slugged filenames, fflate ZIP
-│   │   ├── exporting.ts      # Permission gate & single/batch download orchestration
-│   │   ├── actions.ts        # Shared transform commands for toolbar, inspector, and shortcuts
-│   │   ├── assets.ts         # Template, overlay, and Orbitron font loader
-│   │   ├── keys.ts           # Platform-aware modifier formatting (macOS vs Windows/Linux)
-│   │   └── types.ts          # Core geometry, template, and style types
-│   ├── components/           # Stage, EditorToolbar, ImageList, Inspector, Checks, SegmentedControl, Tray, …
-│   ├── i18n/                 # en · zh-Hans · zh-Hant · ja dictionaries & language store
-│   ├── fonts.ts              # Dynamic Google Fonts loader for Noto Sans JP / HK / SC
-│   ├── styles.css            # Bundled Orbitron @font-face rules, responsive workspace, and canvas layout
-│   ├── theme.ts              # MUI 9 theme with neutral surfaces, orange controls and CJK font stacks
-│   └── App.tsx               # Responsive shell, drag-and-drop, clipboard paste, shortcuts
-├── server.go                 # Optional Go static server with SPA fallback & CSP headers
-└── wrangler.toml             # Cloudflare Workers static assets & custom domains
-```
-
-**Key design choices:**
-- **Single-Source Renderer:** `drawScene` always draws in `800 × 800` template coordinates and scales cleanly to high-DPI displays, thumbnails, previews, and the `512 × 512` export.
-- **Mip-Mapped Downscaling:** `Picture` lazily generates halved mip levels so high-resolution photos downscale smoothly without aliasing shimmer.
-- **Code-Split Decoders:** `utif2` and `ag-psd` are dynamically imported only when a TIFF/DNG or PSD file is opened.
-- **Transaction-Based History:** Continuous drags and slider changes update smoothly at frame rate and commit a single undo snapshot on release.
-
----
-
-## Privacy & Security
-
-- **Zero Image Uploads:** Photos stay strictly on your device; there is no backend API or image telemetry.
-- **External Requests:** The app code contains no analytics. The CSP allows only two external origins:
-  1. **Google Fonts** (`fonts.googleapis.com` and `fonts.gstatic.com`) for the UI font families (**JetBrains Mono**, **Inter**, and per-language **Noto Sans JP / HK / SC**).
-  2. **Cloudflare Web Analytics** (`static.cloudflareinsights.com` / `cloudflareinsights.com`), injected only if enabled on the Cloudflare zone.
-- **Local Storage:** Only preferences are persisted in `localStorage`: editor settings (`md-badge-studio:v2`), theme mode (`mui-mode`), and UI language (`md-lang`).
-- **Hardened Headers:** [`public/_headers`](public/_headers) and [`server.go`](server.go) enforce `default-src 'self'`, `worker-src 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and strict `Referrer-Policy`.
-
----
-
-## License & Disclaimer
-
-- Source code and bundled sample artwork are licensed under the **[MIT + NO CLAUDE License](LICENSE)**.
-- **Orbitron** (`public/fonts/Orbitron-*.ttf`), **JetBrains Mono**, **Inter**, and **Noto Sans** are licensed under the **[SIL Open Font License 1.1](public/fonts/OFL.txt)**.
-- The Ingress Mission Day badge template (`public/templates/md-without-partner.png`) belongs to **Niantic Spatial, Inc.** and is excluded from the MIT + NO CLAUDE License (see **[NOTICE](NOTICE)**).
-
-**Ingress Mission Day Badge Generator** is an unofficial community tool and is not affiliated with, endorsed by, or sponsored by Niantic Spatial, Inc. *Ingress*, *Ingress Mission Day*, and associated artwork are trademarks and property of Niantic Spatial, Inc.
-
-Earlier MIT releases and third-party contributions retain their [original MIT terms](LICENSE-MIT) where applicable. See [MITNC-1.0](https://mitnoclaude.org/) for the current project license.
+The code and bundled sample artwork use [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). The [earlier MIT terms](LICENSE-MIT) still apply where indicated.
