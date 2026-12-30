@@ -82,7 +82,7 @@ export function EyebrowPill({
           fontSize: 12,
           fontWeight: 600,
 
-          lineHeight: "15px",
+          lineHeight: "16px",
           whiteSpace: "nowrap",
         },
         ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
@@ -122,7 +122,7 @@ export function TokenChip({ children, sx }: { children: ReactNode; sx?: SxProps<
           fontSize: 12,
           fontWeight: 500,
           letterSpacing: "0.03em",
-          lineHeight: "15px",
+          lineHeight: "16px",
           fontVariantNumeric: "tabular-nums",
           whiteSpace: "nowrap",
         },

@@ -12,7 +12,7 @@ export const MONO = '"JetBrains Mono", var(--cjk), ui-monospace, SFMono-Regular,
 export const DISPLAY = '"Orbitron", "JetBrains Mono", var(--cjk), sans-serif';
 const forLang = (l: string) => `html:lang(${l}), body [lang]:lang(${l})`;
 
-export const SIZE = { control: 40, pill: 36, touch: 44 } as const;
+export const SIZE = { control: 40, pill: 36, touch: 48 } as const;
 export const TOUCH = "@media (pointer: coarse)";
 
 export const COLORS = {
@@ -79,11 +79,11 @@ export const GUIDE_RGB_DARK = COLORS.dark.resRgb;
 
 const cssVars = (c: (typeof COLORS)["light"] | (typeof COLORS)["dark"]) => ({
   "--ing-bg": c.bg,
-  "--ing-panel": c.panel,
+  "--ing-panel": "var(--ds-surface)",
   "--ing-panel-elevated": c.panelElevated,
-  "--ing-well": c.well,
+  "--ing-well": "var(--ds-well)",
   "--ing-hover": c.hover,
-  "--ing-ink": c.ink,
+  "--ing-ink": "var(--ds-ink)",
   "--ing-on-ink": c.onInk,
   "--ing-ink-75": c.ink75,
   "--ing-ink-55": c.ink55,
@@ -91,7 +91,7 @@ const cssVars = (c: (typeof COLORS)["light"] | (typeof COLORS)["dark"]) => ({
   "--ing-border-strong": c.borderStrong,
   "--ing-border-solid": c.borderSolid,
   "--ing-grid-dot": c.gridDot,
-  "--ing-res": c.res,
+  "--ing-res": "var(--ds-focus)",
   "--ing-res-strong": c.resStrong,
   "--ing-res-soft": c.resSoft,
   "--ing-enl": c.enl,
@@ -100,11 +100,11 @@ const cssVars = (c: (typeof COLORS)["light"] | (typeof COLORS)["dark"]) => ({
   "--ing-xm-soft": c.xmSoft,
   "--ing-warning-soft": c.warningSoft,
   "--ing-error-soft": c.errorSoft,
-  "--shadow-overlay": "0 8px 24px rgba(0,0,0,.18)",
-  "--action": "#FF743C",
+  "--shadow-overlay": "var(--ds-shadow-overlay)",
+  "--action": "var(--ds-accent)",
   "--action-hover": "#FF8955",
-  "--on-action": "#20160F",
-  "--radius-pill": "999px",
+  "--on-action": "var(--ds-on-accent)",
+  "--radius-pill": "var(--ds-radius-pill)",
 });
 
 const HEADING = { fontFamily: DISPLAY, fontWeight: 700, letterSpacing: "0.02em" };
@@ -141,7 +141,7 @@ export const theme = createTheme({
       },
     },
   },
-  shape: { borderRadius: 0 },
+  shape: { borderRadius: 16 },
   typography: {
     fontFamily: SANS,
     fontSize: 14,
@@ -200,7 +200,7 @@ export const theme = createTheme({
           fontSize: 14,
           letterSpacing: "normal",
           textTransform: "none",
-          transition: "background-color .16s ease, border-color .16s ease, color .16s ease, transform .1s ease",
+          transition: "background-color var(--ds-feedback) var(--ds-ease), border-color var(--ds-feedback) var(--ds-ease), color var(--ds-feedback) var(--ds-ease), transform .1s ease",
           "&:active": { transform: "scale(.985)" },
         },
         contained: {
@@ -215,9 +215,9 @@ export const theme = createTheme({
           },
         },
         outlined: {
-          border: "1px solid var(--ing-border-strong)",
-          color: "var(--ing-ink)",
-          backgroundColor: "transparent",
+          border: 0,
+          color: "var(--ds-on-tonal)",
+          backgroundColor: "var(--ds-tonal)",
           "&:hover": {
             borderColor: "var(--ing-border-solid)",
             backgroundColor: "var(--ing-hover)",
@@ -236,7 +236,7 @@ export const theme = createTheme({
         root: {
           borderRadius: "50%",
           color: "var(--ing-ink-75)",
-          transition: "background-color .16s ease, color .16s ease, border-color .16s ease",
+          transition: "background-color var(--ds-feedback) var(--ds-ease), color var(--ds-feedback) var(--ds-ease), border-color var(--ds-feedback) var(--ds-ease)",
           "&:hover": { backgroundColor: "var(--ing-hover)", color: "var(--ing-ink)" },
         },
       },
@@ -268,11 +268,11 @@ export const theme = createTheme({
           fontFamily: SANS,
           fontSize: 14,
           fontWeight: 500,
-          borderRadius: 0,
-          padding: "4px 8px",
+          borderRadius: "var(--radius-pill)",
+          padding: "4px 12px",
           backgroundColor: "var(--ing-ink)",
           color: "var(--ing-on-ink)",
-          border: "1px solid var(--ing-border-solid)",
+
         },
       },
     },
@@ -304,13 +304,13 @@ export const theme = createTheme({
     MuiSlider: {
       defaultProps: { size: "small" },
       styleOverrides: {
-        root: { color: "var(--ing-res)", height: 3, padding: "12px 0" },
-        rail: { backgroundColor: "var(--ing-border-strong)", opacity: 1, height: 2, borderRadius: 2 },
-        track: { height: 3, border: "none", borderRadius: 2 },
+        root: { color: "var(--ing-res)", height: 8, padding: "16px 0" },
+        rail: { backgroundColor: "var(--ing-border-strong)", opacity: 1, height: 8, borderRadius: 8 },
+        track: { height: 8, border: "none", borderRadius: 8 },
         thumb: {
-          width: 16,
-          height: 16,
-          borderRadius: "50%",
+          width: 8,
+          height: 32,
+          borderRadius: 8,
           backgroundColor: "var(--ing-res)",
           border: "2px solid var(--ing-panel)",
           boxShadow: "none",
@@ -322,10 +322,10 @@ export const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 22,
+          borderRadius: "var(--radius-pill)",
           backgroundColor: "var(--ing-well)",
           fontFamily: SANS,
-          "& .MuiOutlinedInput-notchedOutline": { borderColor: "var(--ing-border-strong)", transition: "border-color .16s ease" },
+          "& .MuiOutlinedInput-notchedOutline": { borderColor: "var(--ing-border-strong)", transition: "border-color var(--ds-feedback) var(--ds-ease)" },
           "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "var(--ing-ink)" },
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "var(--ing-res)", borderWidth: 2 },
         },
@@ -354,18 +354,18 @@ export const theme = createTheme({
           },
         },
         thumb: { width: 16, height: 16, borderRadius: "50%", boxShadow: "none" },
-        track: { borderRadius: 22, backgroundColor: "var(--ing-well)", border: "1px solid var(--ing-border-strong)", opacity: 1 },
+        track: { borderRadius: "var(--radius-pill)", backgroundColor: "var(--ing-well)", border: "1px solid var(--ing-border-strong)", opacity: 1 },
       },
     },
     MuiChip: { styleOverrides: { root: { borderRadius: "var(--radius-pill)", fontFamily: SANS, fontWeight: 600 } } },
-    MuiListItemButton: { styleOverrides: { root: { borderRadius: 0 } } },
+    MuiListItemButton: { styleOverrides: { root: { borderRadius: "var(--ds-radius-media)" } } },
     MuiDivider: { styleOverrides: { root: { borderColor: "var(--ing-border)" } } },
-    MuiMenu: {
+    MuiPopover: {
       styleOverrides: {
         paper: {
           backgroundColor: "var(--ing-panel-elevated)",
-          borderRadius: 0,
-          border: "1px solid var(--ing-border-strong)",
+          borderRadius: "var(--ds-radius-overlay)",
+          border: 0,
           boxShadow: "var(--shadow-overlay)",
         },
       },
@@ -373,7 +373,7 @@ export const theme = createTheme({
     MuiAccordion: {
       styleOverrides: {
         root: {
-          borderRadius: 0,
+          borderRadius: "var(--ds-radius-media)",
           border: "1px solid var(--ing-border)",
           backgroundColor: "var(--ing-well)",
           boxShadow: "none",

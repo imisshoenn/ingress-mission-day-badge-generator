@@ -1,11 +1,11 @@
-import PhotoLibraryOutlined from "@mui/icons-material/PhotoLibraryOutlined";
+import PhotoLibraryRounded from "@mui/icons-material/PhotoLibraryRounded";
 import TuneRounded from "@mui/icons-material/TuneRounded";
 import TitleRounded from "@mui/icons-material/TitleRounded";
-import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
+import SettingsRounded from "@mui/icons-material/SettingsRounded";
 import Popover from "@mui/material/Popover";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import DownloadRounded from "@mui/icons-material/DownloadRounded";
-import AddPhotoAlternateOutlined from "@mui/icons-material/AddPhotoAlternateOutlined";
+import AddPhotoAlternateRounded from "@mui/icons-material/AddPhotoAlternateRounded";
 import Backdrop from "@mui/material/Backdrop";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -58,7 +58,9 @@ export default function App() {
     });
   }, [dark]);
   const t = useT();
-  const narrow = useMediaQuery(theme.breakpoints.down("md"));
+  const narrow = useMediaQuery(theme.breakpoints.down("lg"));
+  const [expanded, setExpanded] = useState(false);
+  const dragStart = useRef<number | null>(null);
   const [settings, setSettings] = useState<HTMLElement | null>(null);
   const [library, setLibrary] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -70,6 +72,7 @@ export default function App() {
   useEffect(() => {
     if (!narrow) {
       setSettings(null);
+      setExpanded(false);
       setLibrary(false);
       setCollapsed(false);
     }
@@ -89,7 +92,6 @@ export default function App() {
       document.documentElement.style.removeProperty("--editor-height");
     };
   }, [narrow]);
-  const large = useMediaQuery(theme.breakpoints.up("lg"));
 
   const browse = () => fileInput.current?.click();
   const download = async () => {
@@ -236,7 +238,7 @@ export default function App() {
             lineHeight: 1.5,
             color: "var(--ing-ink-75)",
             "&:hover": { color: "var(--ing-res)" },
-            "@media (pointer: coarse)": { minHeight: 44, minWidth: 44 },
+            "@media (pointer: coarse)": { minHeight: 48, minWidth: 48 },
           },
         }}
       >
@@ -265,7 +267,7 @@ export default function App() {
         {narrow ? (
           <>
             <IconButton aria-label={t("tab.label")} aria-haspopup="dialog" onClick={(e) => setSettings(e.currentTarget)}>
-              <SettingsOutlined />
+              <SettingsRounded />
             </IconButton>
             <Popover
               open={!!settings}
@@ -295,7 +297,7 @@ export default function App() {
         )}
         {narrow && (
           <IconButton onClick={browse} aria-label={t("app.addImages")}>
-            <AddPhotoAlternateOutlined />
+            <AddPhotoAlternateRounded />
           </IconButton>
         )}
         {(tab !== "export" || collapsed || library) && (
@@ -319,15 +321,15 @@ export default function App() {
           )}
         </Stack>
       ) : (
-        <main className={collapsed ? "workspace collapsed" : "workspace"}>
+        <main className={`workspace${collapsed ? " collapsed" : expanded ? " expanded" : ""}`}>
           {!narrow && (
             <aside className="library">
-              <ImageList onAdd={browse} horizontal={!large} />
+              <ImageList onAdd={browse} horizontal={false} />
             </aside>
           )}
           <section className="workbench" aria-label={t("app.editor")}>
             <div className="readout">
-              <span>{!large && active?.name}</span>
+              <span>{narrow && active?.name}</span>
               <span>512 × 512 PNG</span>
             </div>
             <Stage />
@@ -341,33 +343,53 @@ export default function App() {
               </div>
             )}
           </section>
-          <div className="inspector">
-            {narrow && (
-              <nav className="tools" aria-label={t("tab.label")}>
-                <button
-                  aria-expanded={library && !collapsed}
-                  onClick={() => {
-                    if (library) setCollapsed(!collapsed);
-                    else {
-                      setLibrary(true);
-                      setCollapsed(false);
-                    }
-                  }}
-                >
-                  <PhotoLibraryOutlined />
-                  {t("images.title")}
-                </button>
-                {(["photo", "text", "export"] as const).map((key) => {
-                  const selected = !library && tab === key;
-                  const Icon = { photo: TuneRounded, text: TitleRounded, export: DownloadRounded }[key];
-                  return (
-                    <button key={key} aria-expanded={selected && !collapsed} onClick={() => (selected ? setCollapsed(!collapsed) : openTab(key))}>
-                      <Icon />
-                      {t(`tab.${key}`)}
-                    </button>
-                  );
-                })}
-              </nav>
+          {narrow && (
+            <nav className="tools" aria-label={t("tab.label")}>
+              <button
+                aria-expanded={library && !collapsed}
+                onClick={() => {
+                  if (library) setCollapsed(!collapsed);
+                  else {
+                    setLibrary(true);
+                    setCollapsed(false);
+                  }
+                }}
+              >
+                <PhotoLibraryRounded />
+                {t("images.title")}
+              </button>
+              {(["photo", "text", "export"] as const).map((key) => {
+                const selected = !library && tab === key;
+                const Icon = { photo: TuneRounded, text: TitleRounded, export: DownloadRounded }[key];
+                return (
+                  <button key={key} aria-expanded={selected && !collapsed} onClick={() => (selected ? setCollapsed(!collapsed) : openTab(key))}>
+                    <Icon />
+                    {t(`tab.${key}`)}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+          <div className="inspector" hidden={collapsed}>
+            {narrow && !collapsed && (
+              <button
+                className="sheet-grip"
+                aria-label={t("tab.expand")}
+                aria-pressed={expanded}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  dragStart.current = e.clientY;
+                }}
+                onPointerCancel={() => { dragStart.current = null; }}
+                onPointerUp={(e) => {
+                  if (dragStart.current === null) return;
+                  const dy = e.clientY - dragStart.current;
+                  dragStart.current = null;
+                  if (dy > 48 && !expanded) setCollapsed(true);
+                  else setExpanded(Math.abs(dy) < 12 ? !expanded : dy < 0);
+                }}
+                onClick={(e) => { if (e.detail === 0) setExpanded(!expanded); }}
+              />
             )}
             {!collapsed &&
               (library && narrow ? <ImageList onAdd={browse} horizontal={false} /> : <Inspector tab={tab} onTab={openTab} compact={narrow} />)}
@@ -395,7 +417,7 @@ export default function App() {
         <Tray sx={{ p: 1.5, maxWidth: 440, mx: 2, borderColor: "var(--ing-res)" }}>
           <InsetCard sx={{ px: 4, py: 4, textAlign: "center", bgcolor: "var(--ing-bg)" }}>
             <Box sx={{ display: "grid", placeItems: "center", my: 1 }}>
-              <AddPhotoAlternateOutlined sx={{ fontSize: 36, color: "var(--ing-res)" }} />
+              <AddPhotoAlternateRounded sx={{ fontSize: 36, color: "var(--ing-res)" }} />
             </Box>
             <Typography variant="h2" sx={{ mt: 1, fontSize: 24 }}>
               {t("app.dropToAdd")}

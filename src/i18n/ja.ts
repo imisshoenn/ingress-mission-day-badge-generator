@@ -62,6 +62,7 @@ export const ja: Dict = {
   "toolbar.snap": "中央と端にスナップ ({alt} を押したままで一時解除)",
   "toolbar.hint": "ドラッグで移動 · スクロールまたはピンチで拡大／縮小 · {alt}+スクロールまたはひねりで回転 · ダブルクリックで埋める",
 
+  "tab.expand": "ツールを拡大",
   "tab.label": "設定",
   "tab.photo": "写真",
   "tab.text": "テキスト",

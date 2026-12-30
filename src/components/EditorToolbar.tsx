@@ -1,4 +1,4 @@
-import CenterFocusStrongOutlined from "@mui/icons-material/CenterFocusStrongOutlined";
+import CenterFocusStrongRounded from "@mui/icons-material/CenterFocusStrongRounded";
 import CropFreeRounded from "@mui/icons-material/CropFreeRounded";
 import FilterCenterFocusRounded from "@mui/icons-material/FilterCenterFocusRounded";
 import FitScreenRounded from "@mui/icons-material/FitScreenRounded";
@@ -8,7 +8,7 @@ import RedoRounded from "@mui/icons-material/RedoRounded";
 import RotateLeftRounded from "@mui/icons-material/RotateLeftRounded";
 import RotateRightRounded from "@mui/icons-material/RotateRightRounded";
 import UndoRounded from "@mui/icons-material/UndoRounded";
-import VisibilityOutlined from "@mui/icons-material/VisibilityOutlined";
+import VisibilityRounded from "@mui/icons-material/VisibilityRounded";
 import ZoomInRounded from "@mui/icons-material/ZoomInRounded";
 import ZoomOutRounded from "@mui/icons-material/ZoomOutRounded";
 import Box from "@mui/material/Box";
@@ -48,6 +48,7 @@ function Tool({
       <span>
         <IconButton
           aria-label={title}
+          aria-pressed={active}
           onClick={onClick}
           disabled={disabled}
           sx={active ? { bgcolor: "var(--ing-res-soft)", color: "var(--ing-res) !important", border: "1px solid var(--ing-res)" } : undefined}
@@ -125,13 +126,13 @@ export function EditorToolbar() {
       </Tool>
       <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 1 }} />
       <ViewToggle title={t("toolbar.ghost")} value={ghost} onChange={() => set({ ghost: !ghost })}>
-        <VisibilityOutlined />
+        <VisibilityRounded />
       </ViewToggle>
       <ViewToggle title={t("toolbar.guides")} value={guides} onChange={() => set({ guides: !guides })}>
         <GridOnRounded />
       </ViewToggle>
       <ViewToggle title={t("toolbar.snap", { alt: IS_MAC ? "⌥ Option" : "Alt" })} value={snap} onChange={() => set({ snap: !snap })}>
-        <CenterFocusStrongOutlined />
+        <CenterFocusStrongRounded />
       </ViewToggle>
     </>
   );
@@ -172,7 +173,7 @@ export function EditorToolbar() {
             justifyContent: "center",
             overflowX: "auto",
             overscrollBehaviorX: "contain",
-            "& .MuiIconButton-root, & .MuiToggleButton-root": { width: 44, height: 44 },
+            "& .MuiIconButton-root, & .MuiToggleButton-root": { width: 48, height: 48 },
           },
           "& > *": { flex: "none" },
         }}
@@ -187,7 +188,7 @@ export function EditorToolbar() {
             fontFamily: MONO,
             fontSize: 12,
             fontWeight: 700,
-            width: 44,
+            width: 48,
             textAlign: "center",
             color: "var(--ing-ink)",
             fontVariantNumeric: "tabular-nums",

@@ -123,7 +123,7 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
               checked={allSelected}
               indeterminate={multi && !allSelected}
               onChange={() => selectAll(!allSelected)}
-              sx={{ p: 0.5, [TOUCH]: { width: 44, height: 44 } }}
+              sx={{ p: 0.5, [TOUCH]: { width: 48, height: 48 } }}
               slotProps={{ input: { "aria-label": allSelected ? t("images.selectNone") : t("images.selectAll") } }}
             />
           </Tooltip>
@@ -139,7 +139,7 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
                 border: "1px solid var(--ing-border-strong)",
                 width: 28,
                 height: 28,
-                [TOUCH]: { width: 44, height: 44 },
+                [TOUCH]: { width: 48, height: 48 },
               }}
             >
               <DeleteOutlineRounded sx={{ fontSize: 16 }} />
@@ -244,7 +244,7 @@ function Row(p: {
     item.status === "ready" ? (
       <BadgeCanvas item={item} size={size} label={t("images.badgeFor", { name: item.name })} />
     ) : (
-      <Box sx={{ width: size, height: size, borderRadius: 0, display: "grid", placeItems: "center", bgcolor: "var(--ing-panel)" }}>
+      <Box sx={{ width: size, height: size, borderRadius: "var(--ds-radius-media)", display: "grid", placeItems: "center", bgcolor: "var(--ing-panel)" }}>
         {item.status === "loading" ? (
           <CircularProgress size={16} sx={{ color: "var(--ing-res)" }} />
         ) : (
@@ -263,7 +263,7 @@ function Row(p: {
         flex: "none",
         width: p.compact ? "auto" : "100%",
         position: "relative",
-        borderRadius: 0,
+        borderRadius: "var(--ds-radius-media)",
         touchAction: p.compact ? "pan-x" : "pan-y",
         transition: "transform .16s ease, box-shadow .16s ease",
         ...(p.dragging && { transform: "scale(1.02)", boxShadow: "var(--shadow-overlay)", zIndex: 2 }),
@@ -280,7 +280,7 @@ function Row(p: {
           gap: p.compact ? 0 : 1.5,
           p: p.compact ? 1 : "8px 32px 8px 0",
           [TOUCH]: { pr: p.compact ? 1 : 6 },
-          borderRadius: 0,
+          borderRadius: "var(--ds-radius-media)",
           bgcolor: "transparent",
           border: 0,
           cursor: p.dragging ? "grabbing" : "grab",
@@ -333,6 +333,8 @@ function Row(p: {
             lineHeight: 0,
             order: -1,
             touchAction: "none",
+            borderRadius: "var(--ds-radius-media)",
+            "& canvas": { borderRadius: "inherit" },
             outlineOffset: 2,
             outline: p.active ? "2px solid var(--ing-res)" : undefined,
           }}
@@ -354,7 +356,7 @@ function Row(p: {
                 select(item.id, "toggle");
               }}
               slotProps={{ input: { "aria-label": t("images.selectOne", { name: item.name }) } }}
-              sx={{ position: "absolute", top: 4, right: 4, p: 0.5, [TOUCH]: { top: -4, right: -4, width: 44, height: 44 } }}
+              sx={{ position: "absolute", top: 4, right: 4, p: 0.5, [TOUCH]: { top: -4, right: -4, width: 48, height: 48 } }}
             />
           )}
           {p.compact && (

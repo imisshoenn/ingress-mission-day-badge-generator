@@ -53,7 +53,10 @@ export function LanguageSwitch() {
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slotProps={{ paper: { sx: { mt: 1, minWidth: 176, p: 0.5 } } }}
+        slotProps={{
+          paper: { sx: { mt: 1, minWidth: 192 } },
+          list: { sx: { display: "grid", gap: 0.5, p: 1 } },
+        }}
       >
         {LANGS.map((l) => (
           <MenuItem
@@ -65,14 +68,19 @@ export function LanguageSwitch() {
               setAnchor(null);
             }}
             sx={{
-              borderRadius: "var(--radius-pill)",
-              "@media (pointer: coarse)": { minHeight: 44 },
+              borderRadius: "var(--ds-radius-join)",
+              "&:first-child": { borderRadius: "var(--ds-radius-media) var(--ds-radius-media) var(--ds-radius-join) var(--ds-radius-join)" },
+              "&:last-child": { borderRadius: "var(--ds-radius-join) var(--ds-radius-join) var(--ds-radius-media) var(--ds-radius-media)" },
+              minHeight: 40,
+              bgcolor: "var(--ds-canvas)",
+              "&.Mui-focusVisible": { outline: "2px solid var(--ds-focus)", outlineOffset: -2 },
+              "@media (pointer: coarse)": { minHeight: 48 },
               fontFamily: MONO,
               fontSize: 14,
               fontWeight: l.value === lang ? 700 : 400,
               color: l.value === lang ? "var(--ing-ink)" : "var(--ing-ink-75)",
               "&:hover": { bgcolor: "var(--ing-hover)", color: "var(--ing-ink)" },
-              "&.Mui-selected, &.Mui-selected:hover": { bgcolor: "var(--ing-res-soft)", color: "var(--ing-res)" },
+              "&.Mui-selected, &.Mui-selected:hover": { bgcolor: "var(--ds-tonal)", color: "var(--ds-on-tonal)" },
             }}
           >
             <ListItemText slotProps={{ primary: { sx: { fontFamily: "inherit", fontSize: "inherit", fontWeight: "inherit" } } }}>{l.label}</ListItemText>

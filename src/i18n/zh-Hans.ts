@@ -62,6 +62,7 @@ export const zhHans: Dict = {
   "toolbar.snap": "对齐到中心和边缘 (按住 {alt} 可暂时关闭)",
   "toolbar.hint": "拖动以移动 · 滚动或双指捏合以缩放 · {alt}+滚动或双指旋转 · 连按两次以填满",
 
+  "tab.expand": "放大工具面板",
   "tab.label": "设置",
   "tab.photo": "照片",
   "tab.text": "文字",

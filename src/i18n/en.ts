@@ -66,6 +66,7 @@ export const en = {
   "toolbar.hint": "Drag to move · Scroll or pinch to zoom · {alt}+scroll or twist to rotate · Double-click to fill",
 
   // Inspector
+  "tab.expand": "Expand tools",
   "tab.label": "Settings",
   "tab.photo": "Photo",
   "tab.text": "Text",

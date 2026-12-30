@@ -69,7 +69,7 @@ export function Toasts() {
                   {t.action.label}
                 </Button>
               )}
-              <IconButton size="small" aria-label={tr("toast.dismiss")} onClick={() => dismissToast(t.id)} sx={{ width: 44, height: 44 }}>
+              <IconButton size="small" aria-label={tr("toast.dismiss")} onClick={() => dismissToast(t.id)} sx={{ width: 48, height: 48 }}>
                 <CloseRounded sx={{ fontSize: 16 }} />
               </IconButton>
             </Box>

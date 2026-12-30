@@ -1,7 +1,7 @@
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import DownloadRounded from "@mui/icons-material/DownloadRounded";
 import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
-import FolderZipOutlined from "@mui/icons-material/FolderZipOutlined";
+import FolderZipRounded from "@mui/icons-material/FolderZipRounded";
 import RestartAltRounded from "@mui/icons-material/RestartAltRounded";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
@@ -22,7 +22,7 @@ import { exportActive, exportZip, readyItems, readySelected } from "../lib/expor
 import { areaCenter, coverScale, normalizeAngle } from "../lib/geometry";
 import { fileNameFor, fitTextSize, itemChecks, textChecks } from "../lib/scene";
 import { commit, resetText, selectActive, selectTemplate, setText, setTransform, TEXT_DEFAULTS, useStore } from "../lib/store";
-import { SANS, MONO, TOUCH } from "../theme";
+import { SANS, MONO } from "../theme";
 import { BadgeCanvas } from "./BadgeCanvas";
 import { Checks } from "./Checks";
 import { LabeledSlider } from "./LabeledSlider";
@@ -34,7 +34,7 @@ export type InspectorTab = "photo" | "text" | "export";
 
 function Group({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <InsetCard sx={{ p: 2 }}>
+    <InsetCard sx={{ px: 2, py: 1, "@container (width < 320px)": { px: 1 } }}>
       <Stack
         direction="row"
         sx={{
@@ -60,7 +60,7 @@ function Group({ title, action, children }: { title: string; action?: ReactNode;
         </Typography>
         {action}
       </Stack>
-      <Stack spacing={2}>{children}</Stack>
+      <Stack spacing={1.5}>{children}</Stack>
     </InsetCard>
   );
 }
@@ -69,8 +69,11 @@ function ColorPicker({ label, value, colors, onChange }: { label: string; value:
   const t = useT();
   return (
     <Box>
-      <Typography sx={{ fontFamily: SANS, fontSize: 14, fontWeight: 500, color: "var(--ing-ink-75)", mb: 1 }}>{label}</Typography>
-      <Stack direction="row" useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", gap: 1, "& > button, & > label": { flex: "none" } }}>
+      <Stack direction="row" sx={{ alignItems: "center", gap: 1, mb: 1 }}>
+        <Typography sx={{ fontFamily: SANS, fontSize: 14, fontWeight: 500, color: "var(--ing-ink-75)" }}>{label}</Typography>
+        <TokenChip sx={{ ml: "auto" }}>{value.toUpperCase()}</TokenChip>
+      </Stack>
+      <div className="swatches">
         {colors.map((c) => {
           const active = value.toLowerCase() === c;
           return (
@@ -79,54 +82,19 @@ function ColorPicker({ label, value, colors, onChange }: { label: string; value:
               component="button"
               type="button"
               aria-label={c}
+              aria-pressed={active}
               title={c}
               onClick={() => onChange(c)}
-              sx={{
-                width: 28,
-                height: 28,
-                [TOUCH]: { width: 44, height: 44 },
-                p: 0,
-                borderRadius: "50%",
-                cursor: "pointer",
-                bgcolor: c,
-                border: "1px solid var(--ing-border-strong)",
-                display: "grid",
-                placeItems: "center",
-                outline: active ? "2px solid var(--ing-res)" : "none",
-                outlineOffset: 2,
-                transition: "transform .12s ease",
-                "&:hover": { transform: "scale(1.06)" },
-              }}
+              sx={{ "--color": c }}
             >
               {active && <CheckRounded sx={{ fontSize: 14, color: c === "#ffffff" || c === "#ffd24a" ? "#0F0F0F" : "#EEF0E3" }} />}
             </Box>
           );
         })}
-        <Box
-          component="label"
-          title={t("color.custom")}
-          sx={{
-            position: "relative",
-            width: 28,
-            height: 28,
-            [TOUCH]: { width: 44, height: 44 },
-            borderRadius: "50%",
-            cursor: "pointer",
-            "&:focus-within": { outline: "2px solid var(--ing-res)", outlineOffset: 2 },
-            border: "1px solid var(--ing-border-strong)",
-            background: "conic-gradient(#ff5f6d,#ffc371,#7cffb2,#22c3e6,#8a7dff,#ff5fd2,#ff5f6d)",
-          }}
-        >
-          <input
-            type="color"
-            aria-label={t("color.custom")}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" }}
-          />
-        </Box>
-        <TokenChip sx={{ ml: "auto" }}>{value.toUpperCase()}</TokenChip>
-      </Stack>
+        <label title={t("color.custom")}>
+          <input type="color" aria-label={t("color.custom")} value={value} onChange={(e) => onChange(e.target.value)} />
+        </label>
+      </div>
     </Box>
   );
 }
@@ -202,7 +170,7 @@ function PhotoTab() {
                 />
               </Box>
             </Stack>
-            <Box
+            <Box className="placement-actions"
               sx={{
                 display: "grid",
                 gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(4, minmax(0, 1fr))" },
@@ -435,12 +403,12 @@ function ExportTab() {
       </Button>
 
       {sel.length > 1 && (
-        <Button variant="outlined" startIcon={<FolderZipOutlined />} disabled={s.busy} onClick={() => exportZip(sel)}>
+        <Button variant="outlined" startIcon={<FolderZipRounded />} disabled={s.busy} onClick={() => exportZip(sel)}>
           {t("export.selectedZip", { n: sel.length })}
         </Button>
       )}
       {ready.length > 1 && (
-        <Button variant="outlined" startIcon={<FolderZipOutlined />} disabled={s.busy} onClick={() => exportZip(ready)}>
+        <Button variant="outlined" startIcon={<FolderZipRounded />} disabled={s.busy} onClick={() => exportZip(ready)}>
           {t("export.allZip", { n: ready.length })}
         </Button>
       )}

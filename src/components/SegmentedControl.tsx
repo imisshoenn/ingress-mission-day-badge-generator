@@ -26,7 +26,7 @@ export function SegmentedControl<T extends string>({
   size?: "sm" | "md";
   iconOnly?: boolean;
 }) {
-  const height = size === "sm" ? 28 : 32;
+  const height = size === "sm" ? 32 : 40;
 
   const onKeyDown = (e: React.KeyboardEvent, idx: number) => {
     let next = -1;
@@ -87,17 +87,17 @@ export function SegmentedControl<T extends string>({
               fontFamily: SANS,
               fontSize: size === "sm" ? 12 : 14,
               fontWeight: 600,
-              "@media (pointer: coarse)": { minHeight: 44, minWidth: iconOnly ? 44 : 0 },
+              "@media (pointer: coarse)": { minHeight: 48, minWidth: iconOnly ? 48 : 0 },
               lineHeight: 1,
               whiteSpace: "nowrap",
               userSelect: "none",
-              bgcolor: active ? "var(--ing-well)" : "transparent",
+              bgcolor: active ? "var(--ds-tonal)" : "transparent",
 
-              color: active ? "var(--ing-ink)" : "var(--ing-ink-55)",
+              color: active ? "var(--ds-on-tonal)" : "var(--ing-ink-55)",
               transition: "background-color .14s ease, color .14s ease",
               "&:hover": { color: "var(--ing-ink)" },
               "&:focus-visible": { outline: "2px solid var(--ing-res)", outlineOffset: 1 },
-              "& svg": { fontSize: 16, display: "block" },
+              "& svg": { fontSize: 20, display: "block" },
             }}
           >
             {opt.label}

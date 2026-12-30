@@ -1,3 +1,5 @@
+@import "./tokens.css";
+
 /* Bundled Orbitron weights (SIL OFL) for display headings and badge telemetry, mirroring ingress.com's geometric display voice. */
 @font-face {
   font-family: "Orbitron";
@@ -54,14 +56,14 @@ body,
 }
 
 .editor {
-  --space-4: 4px;
-  --space-8: 8px;
-  --space-12: 12px;
-  --space-16: 16px;
-  --space-24: 24px;
-  --space-32: 32px;
-  --space-48: 48px;
-  --shadow-tool: 0 4px 16px rgb(0 0 0 / 0.08);
+  --space-4: var(--ds-space-4);
+  --space-8: var(--ds-space-8);
+  --space-12: var(--ds-space-12);
+  --space-16: var(--ds-space-16);
+  --space-24: var(--ds-space-24);
+  --space-32: var(--ds-space-32);
+  --space-48: var(--ds-space-48);
+  --shadow-tool: var(--ds-shadow-tool);
   height: var(--editor-height, 100dvh);
   container: editor / size;
   display: flex;
@@ -102,12 +104,21 @@ body,
   padding: var(--space-8) var(--space-24);
 }
 .workspace {
+  --panel-shadow: var(--ds-shadow-edge);
+  overflow: clip;
+  isolation: isolate;
   display: grid;
   flex: 1;
   min-height: 0;
   grid-template: "library bench controls" minmax(0, 1fr) / clamp(246px, 19vw, 312px) minmax(0, 1fr) clamp(336px, 24vw, 390px);
 }
+.library,
+.inspector {
+  z-index: 1;
+  background: var(--ing-panel);
+}
 .library {
+  box-shadow: 8px 0 24px var(--panel-shadow);
   grid-area: library;
   padding: var(--space-16);
   min-width: 0;
@@ -116,6 +127,7 @@ body,
   padding-inline: var(--space-8);
 }
 .inspector {
+  box-shadow: -8px 0 24px var(--panel-shadow);
   grid-area: controls;
   min-width: 0;
   min-height: 0;
@@ -125,6 +137,7 @@ body,
   margin: 0 var(--space-4);
 }
 .workbench {
+  container-type: inline-size;
   grid-area: bench;
   min-width: 0;
   min-height: 0;
@@ -132,7 +145,7 @@ body,
   flex-direction: column;
   padding: var(--space-16);
   gap: var(--space-8);
-  background: var(--ing-panel);
+  background: var(--ds-canvas);
 }
 .readout {
   display: flex;
@@ -150,9 +163,7 @@ body,
   text-overflow: ellipsis;
 }
 .workbench [role="toolbar"] {
-  box-shadow:
-    var(--shadow-tool),
-    0 0 0 1px var(--ing-border);
+  box-shadow: var(--shadow-tool);
 }
 .sample {
   background: transparent;
@@ -189,7 +200,7 @@ body,
 }
 .extra-tools button {
   width: 48px;
-  height: 44px;
+  height: 48px;
   padding: 0;
 }
 .extra-tools svg {
@@ -208,85 +219,77 @@ body,
     display: none;
   }
 }
-@media (max-width: 1199.95px) and (min-width: 900px) {
-  .workspace {
-    grid-template: "library controls" 154px "bench controls" minmax(0, 1fr) / minmax(0, 1fr) 336px;
-  }
-  .library {
-    padding: var(--space-4) var(--space-12);
-  }
+.inspector[hidden], .sheet-grip { display: none; }
+.editor button:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-focus);
+  outline-offset: -2px;
 }
-@media (max-width: 899.95px) {
+.editor button:not(:disabled):active {
+  box-shadow: inset 0 0 0 100px color-mix(in srgb, currentColor var(--ds-pressed), transparent);
+}
+
+@media (width < 1200px) {
   .masthead {
     padding: var(--space-8) var(--space-12);
     gap: var(--space-4);
   }
-  .masthead h1 {
-    font-size: 16px;
-    line-height: 20px;
-  }
-  .masthead h1 span {
-    font-size: 10px;
-  }
-  .masthead img {
-    width: 30px;
-    height: 30px;
-  }
-  .masthead .MuiButton-root,
-  .masthead .MuiIconButton-root {
-    min-width: 44px;
-    height: 44px;
+  .masthead h1 { font-size: 16px; line-height: 20px; }
+  .masthead h1 span { font-size: 10px; }
+  .masthead img { width: 32px; height: 32px; }
+  .masthead .MuiButton-root, .masthead .MuiIconButton-root {
+    min-width: var(--ds-hit-min);
+    height: var(--ds-hit-min);
     padding: 0;
   }
-  .masthead .MuiButton-root svg {
-    font-size: 24px;
-  }
+  .masthead .MuiButton-root svg { font-size: var(--ds-icon-nav); }
   .workspace {
-    grid-template: "bench" minmax(0, 1fr) "controls" min(42%, 385px) / minmax(0, 1fr);
+    grid-template: "bench" minmax(0,1fr) "controls" 40% "tools" auto / minmax(0,1fr);
   }
-  .workspace.collapsed {
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .workbench {
-    border: 0;
-    padding: var(--space-8) var(--space-12);
-    gap: 0;
-  }
-  .readout {
-    font-size: 12px;
-  }
-
+  .workspace.expanded { grid-template-rows: minmax(0,1fr) 60% auto; }
+  .workspace.collapsed { grid-template-rows: minmax(0,1fr) 0 auto; }
+  .workbench { padding: var(--space-8) var(--space-12); gap: 0; }
   .inspector {
+    box-shadow: 0 -8px 24px var(--panel-shadow);
     display: flex;
     flex-direction: column;
     padding: 0;
   }
-  .inspector > div {
-    padding: 0 var(--space-8);
+  .inspector > div { padding: 0 var(--space-8); }
+
+  .inspector input:not([type="range"]) { font-size: 16px; }
+  .sheet-grip {
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    flex: none;
+    height: var(--ds-hit-min);
+    cursor: ns-resize;
+    touch-action: none;
   }
-  .inspector input:not([type="range"]) {
-    font-size: 16px;
-  }
-  .inspector .MuiInputBase-root {
-    min-height: 40px;
+  .sheet-grip::after {
+    content: "";
+    width: var(--space-32);
+    height: var(--space-4);
+    background: var(--ing-border-strong);
+    border-radius: var(--ds-radius-pill);
   }
   .tools {
+    grid-area: tools;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: var(--space-4);
-
-    gap: 0;
+    background: var(--ds-surface);
+    z-index: 2;
   }
   .tools button {
     background: none;
+    padding: 0;
     border: 0;
     color: var(--ing-ink-75);
-    font:
-      600 12px/16px Inter,
-      system-ui,
-      sans-serif;
-    min-height: 52px;
-    border-radius: 50px;
+    font: 600 12px/16px Inter, system-ui, sans-serif;
+    min-height: var(--ds-nav);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -295,37 +298,51 @@ body,
     cursor: pointer;
   }
   .tools button svg {
-    font-size: 20px;
+    font-size: var(--ds-icon-nav);
+    box-sizing: content-box;
+    padding: var(--space-4) var(--space-16);
+    border-radius: var(--ds-radius-pill);
+    transition: background-color var(--ds-feedback) var(--ds-ease);
   }
+  .tools button:hover svg { background: var(--ing-hover); }
   .tools button[aria-expanded="true"] svg {
-    box-shadow: 0 0 0 4px var(--ing-res-soft);
-    background: var(--ing-res-soft);
-    border-radius: 50%;
+    background: var(--ds-tonal);
+    color: var(--ds-on-tonal);
   }
-  .tools button[aria-expanded="true"] {
-    color: var(--ing-res);
+  .tools button[aria-expanded="true"] { color: var(--ds-ink); }
+}
+@media (600px <= width < 1200px) {
+  .workspace {
+    grid-template: "tools bench" minmax(0,1fr) "tools controls" 40% / var(--ds-rail) minmax(0,1fr);
+  }
+  .workspace.expanded { grid-template-rows: minmax(0,1fr) 60%; }
+  .workspace.collapsed { grid-template-rows: minmax(0,1fr) 0; }
+  .tools {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: var(--space-8);
+    overflow-y: auto;
+    align-content: safe center;
   }
 }
-@media (max-width: 899.95px) and (orientation: landscape) and (max-height: 560px) {
-  .workspace.collapsed {
-    grid-template: "bench" minmax(0, 1fr) "controls" auto / minmax(0, 1fr);
+@media (900px <= width < 1200px), (600px <= width < 900px) and (orientation: landscape) {
+  .workspace, .workspace.expanded, .workspace.collapsed {
+    grid-template: "tools bench controls" minmax(0,1fr) / var(--ds-rail) minmax(0,1fr) clamp(280px, 35vw, 360px);
   }
-  .workspace {
-    grid-template: "bench controls" minmax(0, 1fr) / minmax(0, 1fr) min(46vw, 340px);
-  }
-  .masthead {
-    padding-block: 0;
-  }
-  .readout {
-    display: none;
-  }
-  .collapsed .tools button {
-    flex-direction: row;
-    min-height: 44px;
-  }
-  .workbench {
-    padding: var(--space-4);
-  }
+  .workspace.collapsed { grid-template-columns: var(--ds-rail) minmax(0,1fr) 0; }
+  .inspector { box-shadow: -8px 0 24px var(--panel-shadow); padding-top: var(--space-12); }
+  .sheet-grip { display: none; }
+}
+@media (width < 1200px) and (height < 600px) {
+  .masthead { padding-block: 0; }
+  .readout { display: none; }
+  .workbench { padding: var(--space-4); }
+  .tools { gap: 0; }
+  .tools button { min-height: 56px; }
+}
+@media (width < 600px) and (height < 520px) {
+  .workspace:not(.collapsed) { grid-template-rows: minmax(0,1fr) 48% auto; }
+  .sheet-grip { display: none; }
 }
 @media (max-width: 359px) {
   .masthead img {
@@ -346,15 +363,15 @@ body,
 @media (pointer: coarse) {
   .editor .MuiSlider-root {
     padding-block: 0;
-    height: 44px;
+    height: 48px;
   }
   .editor .MuiSlider-rail,
   .editor .MuiSlider-track {
-    height: 4px;
+    height: 8px;
   }
   .editor .MuiFormControlLabel-root,
   .editor .MuiButton-root {
-    min-height: 44px;
+    min-height: 48px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -366,11 +383,76 @@ body,
     animation-iteration-count: 1 !important;
   }
 }
-@container editor (width < 900px) and (height < 560px) and (orientation: portrait) {
-  .workspace:not(.collapsed) {
-    grid-template-rows: minmax(0, 1fr) 54%;
+@container editor (height < 520px) {
+  .sheet-grip, .workbench .readout { display: none; }
+}
+@container (width < 296px) {
+  [role="toolbar"] > [aria-live] { display: none; }
+}
+
+/* The slider and value share a row where the inspector has room. */
+.inspector, .measure-wrap { container-type: inline-size; }
+.measure { display: grid; align-items: center; }
+.measure .MuiSlider-root { display: block; margin: 0; }
+
+@container (width >= 240px) {
+  .measure {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-16);
   }
-  .workbench .readout {
-    display: none;
-  }
+  .measure > div:first-child { display: contents; }
+  .measure > div:first-child > p { grid-column: 1 / -1; }
+  .measure .MuiSlider-root { grid-area: 2 / 1; }
+  .measure > div:first-child > div { grid-area: 2 / 2; }
+}
+@container (width < 320px) {
+  .inspector .placement-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container (width < 264px) {
+  .workbench [role="toolbar"] { flex-wrap: wrap; border-radius: var(--ds-radius-media); }
+  .workbench [role="toolbar"] > .MuiDivider-root { display: none; }
+}
+@media (pointer: coarse) {
+  .editor .MuiOutlinedInput-root, .editor [role="radio"] { min-height: var(--ds-hit-min); }
+  .inspector .MuiSlider-root { height: 48px; }
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+
+}
+.swatches > * {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ds-control);
+  height: var(--ds-control);
+  background: transparent;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.swatches > *::before {
+  content: "";
+  width: var(--space-32);
+  height: var(--space-32);
+  border-radius: inherit;
+  background: var(--color, conic-gradient(#ff5f6d,#ffc371,#7cffb2,#22c3e6,#8a7dff,#ff5fd2,#ff5f6d));
+  box-shadow: inset 0 0 0 1px var(--ing-border-strong);
+}
+.swatches [aria-pressed="true"]::before {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+.swatches label:focus-within { outline: 2px solid var(--ds-focus); }
+.swatches svg { position: absolute; }
+.swatches input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+@media (pointer: coarse) {
+
+  .swatches > * { width: var(--ds-hit-min); height: var(--ds-hit-min); }
+}
+@container (width < 320px) {
+  .swatches:has(> :nth-child(6)) { max-width: 144px; }
 }
