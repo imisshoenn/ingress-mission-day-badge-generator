@@ -7,7 +7,7 @@
 **Create submission-ready 512 × 512 PNG Ingress Mission Day badges from any photo, completely client-side.**
 
 [![Live App](https://img.shields.io/badge/live_app-md.ingress.observer-146c2e?style=flat-square&logo=googlechrome&logoColor=white)](https://md.ingress.observer/?sample)
-[![Release](https://img.shields.io/badge/release-v1.2.1-0ea5e9?style=flat-square)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v1.3.0-0ea5e9?style=flat-square)](CHANGELOG.md)
 [![React & MUI](https://img.shields.io/badge/React_19_·_MUI_9-007fff?style=flat-square&logo=mui&logoColor=white)](https://mui.com)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](wrangler.toml)
@@ -62,7 +62,7 @@ Everything (image decoding, canvas compositing, quality checks, and ZIP packagin
 ## Quick Guide
 
 1. **Open the app** at **<https://md.ingress.observer>** on desktop or mobile.
-2. **Add one or more photos:** Drag and drop anywhere on the page, click the badge canvas or **Add images**, paste from your clipboard (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>V</kbd>), or load the sample scene.
+2. **Add one or more photos:** Drag and drop anywhere on the page, choose **Add images** or **Choose photos**, paste from your clipboard (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>V</kbd>), or load the sample scene.
 3. **Frame the photo:** Drag to reposition, scroll or pinch to zoom, and use <kbd>⌥ Option</kbd>/<kbd>Alt</kbd>+scroll or two-finger twist to rotate.
 4. **Set the title:** Open the **Text** tab and enter the city or event name (e.g., `BEIJING 2027`), adjusting weight, size, tracking, vertical offset, or color if needed.
 5. **Export:** Open the **Export** tab, confirm commercial-use rights for the imagery, and download either the active **512 × 512 PNG** or a numbered **ZIP** archive for multiple badges.
@@ -88,9 +88,9 @@ Everything (image decoding, canvas compositing, quality checks, and ZIP packagin
 | --- | --- |
 | **Desktop (`≥ 1200 px`)** | Three columns: **Images** list, interactive **Editor** canvas, and **Photo / Text / Export** inspector |
 | **Tablet (`900–1199 px`)** | Horizontal image strip above the editor, inspector docked on the right |
-| **Mobile (`< 900 px`)** | Single-column flow with compact 2-row floating toolbar |
+| **Mobile (`< 900 px`)** | Live canvas, compact toolbar and collapsible Images, Photo, Text and Export tabs |
 
-- **Images**: Numbered in ZIP order; click to edit, `Shift`-click or `⌘`/`Ctrl`-click to multi-select, drag to reorder, remove with **×** or <kbd>Delete</kbd> (undoable).
+- **Images**: Listed in ZIP order. Click to edit, `Shift`-click or `⌘`/`Ctrl`-click to multi-select, drag to reorder, remove with **×** or <kbd>Delete</kbd> (undoable).
 - **Editor**: Live canvas with floating toolbar for zoom, 90° rotation, flip, Fill / Fit / Center, Undo / Redo, and toggles for *show outside frame*, *guides*, and *snap*.
 - **Inspector**:
   - **Photo:** Zoom, rotation, X/Y sliders, Fill / Fit / Center / Reset, placement checks, and background fill color.
@@ -247,8 +247,8 @@ ingress-mission-day-badge-generator/
 │   ├── components/           # Stage, EditorToolbar, ImageList, Inspector, Checks, SegmentedControl, Tray, …
 │   ├── i18n/                 # en · zh-Hans · zh-Hant · ja dictionaries & language store
 │   ├── fonts.ts              # Dynamic Google Fonts loader for Noto Sans JP / HK / SC
-│   ├── styles.css            # Bundled Orbitron @font-face rules, tactical stage grid, and canvas layout
-│   ├── theme.ts              # MUI 9 theme modeled on ingress.com: obsidian/phosphor palettes, RES/ENL accents, CJK font stacks
+│   ├── styles.css            # Bundled Orbitron @font-face rules, responsive workspace, and canvas layout
+│   ├── theme.ts              # MUI 9 theme with neutral surfaces, orange controls and CJK font stacks
 │   └── App.tsx               # Responsive shell, drag-and-drop, clipboard paste, shortcuts
 ├── server.go                 # Optional Go static server with SPA fallback & CSP headers
 └── wrangler.toml             # Cloudflare Workers static assets & custom domains

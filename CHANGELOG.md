@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Edit photos and text alongside a live badge preview. On phones, tap the active tab again to give the canvas more room.
+- Use the compact toolbar for zoom, undo and redo. Open More for rotation, flipping and alignment on touchscreens.
+- Check the event name next to its input, preview the badge at 84 and 42 pixels, and export a 512 × 512 PNG or a numbered ZIP.
+- The editor uses a shared spacing scale, larger touch targets and updated light and dark themes. Photos stay in your browser.
+
 ## 1.2.1
 
 The editor and setup instructions now link to the imisshoenn repository. Photo processing stays in your browser.
