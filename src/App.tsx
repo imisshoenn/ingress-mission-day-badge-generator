@@ -212,6 +212,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", key);
   }, []);
 
+  const showDownload = tab !== "export" || collapsed || library;
   const footer = (
     <Stack
       component="footer"
@@ -223,7 +224,7 @@ export default function App() {
         justifyContent: "space-between",
       }}
     >
-      <Typography sx={{ ...labelSx, fontSize: 12, fontWeight: 400 }}>{t("app.trademark")}</Typography>
+      <Typography sx={{ ...labelSx, fontSize: 12, lineHeight: "16px", fontWeight: 400 }}>{t("app.trademark")}</Typography>
       <Stack
         direction="row"
         spacing={2}
@@ -276,7 +277,7 @@ export default function App() {
               anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
               transformOrigin={{ vertical: "top", horizontal: "right" }}
             >
-              <Stack role="dialog" aria-label={t("tab.label")} spacing={2} sx={{ p: 2, maxWidth: 320 }}>
+              <Stack role="dialog" aria-label={t("tab.label")} spacing={2} sx={{ p: 2, width: 320, maxWidth: "calc(100vw - 32px)" }}>
                 <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
                   {t("app.language")}
                   <LanguageSwitch />
@@ -300,12 +301,17 @@ export default function App() {
             <AddPhotoAlternateRounded />
           </IconButton>
         )}
-        {(tab !== "export" || collapsed || library) && (
-          <Button variant="contained" onClick={() => void download()} disabled={busy || !activeReady} aria-label={t("app.downloadPng")}>
-            {busy ? <CircularProgress size={16} color="inherit" /> : savedFlash ? <CheckRounded /> : <DownloadRounded />}
-            {!narrow && (busy ? t("export.rendering") : savedFlash ? t("toast.savedShort") : t("app.downloadPng"))}
-          </Button>
-        )}
+        <Button
+          className="download"
+          variant="contained"
+          onClick={() => void download()}
+          disabled={!showDownload || busy || !activeReady}
+          aria-hidden={!showDownload}
+          aria-label={t("app.downloadPng")}
+        >
+          {busy ? <CircularProgress size={16} color="inherit" /> : savedFlash ? <CheckRounded /> : <DownloadRounded />}
+          {!narrow && <span>{busy ? t("export.rendering") : savedFlash ? t("toast.savedShort") : t("app.downloadPng")}</span>}
+        </Button>
       </header>
       {!assets ? (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "center", flex: 1 }}>

@@ -272,7 +272,6 @@ export const theme = createTheme({
           padding: "4px 12px",
           backgroundColor: "var(--ing-ink)",
           color: "var(--ing-on-ink)",
-
         },
       },
     },
@@ -363,7 +362,7 @@ export const theme = createTheme({
     MuiPopover: {
       styleOverrides: {
         paper: {
-          backgroundColor: "var(--ing-panel-elevated)",
+          backgroundColor: "var(--ds-menu)",
           borderRadius: "var(--ds-radius-overlay)",
           border: 0,
           boxShadow: "var(--shadow-overlay)",

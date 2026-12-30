@@ -32,3 +32,11 @@ The 18 viewport checks opened Photo, Text, Export and the image list, exercised 
 - Exercised light and dark themes and reduced motion. The checks do not cover every combination of locale, theme, input method and browser.
 
 At 320, 390, 1024, 1200 and 1440 CSS pixels, checked language selection and the available settings and overflow popovers. All 11 measured surfaces had 24px corners, no border and no horizontal overflow.
+
+## Locale and surface regression checks for 1.4.2
+
+At 1440px, switching from English to Chinese moved the theme icons by 48px. At 1200px, Japanese text wrapping reduced the preview by 36px. Header controls now reserve space for the language abbreviation and download action. The toolbar hint and footer have room for two lines.
+
+In Chrome, switch English → Simplified Chinese → Traditional Chinese → Japanese → English without reloading. Compare the bounding rectangles of header icons, navigation icons, toolbar icons, inspector tabs and preview canvas at each step. The measured positions and sizes stayed stable to the nearest CSS pixel at widths 320, 390, 600, 768, 844, 1024, 1200, 1280, 1440 and 1920.
+
+The canvas now uses a flat surface and no inset shadow. Language options share a menu with a checkmark for the current locale. The 18 viewport checks also clicked the percentage unit to focus the numeric field, entered 125 and committed with Enter. Coarse-pointer profiles checked the 48px field height.

@@ -43,8 +43,8 @@ export function LanguageSwitch() {
           }}
         >
           <LanguageRounded sx={{ fontSize: 16, color: "var(--ing-ink-75)" }} />
-          <span lang={current.tag}>{current.short}</span>
-          <KeyboardArrowDownRounded sx={{ fontSize: 16, color: "var(--ing-ink-55)", ml: -0.25 }} />
+          <span lang={current.tag} style={{ width: "var(--ds-space-24)", textAlign: "center" }}>{current.short}</span>
+          <KeyboardArrowDownRounded sx={{ fontSize: 16, color: "var(--ing-ink-55)", ml: 0 }} />
         </ButtonBase>
       </Tooltip>
       <Menu
@@ -54,33 +54,32 @@ export function LanguageSwitch() {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
         slotProps={{
-          paper: { sx: { mt: 1, minWidth: 192 } },
-          list: { sx: { display: "grid", gap: 0.5, p: 1 } },
+          paper: { sx: { mt: 1, minWidth: 184, bgcolor: "var(--ds-menu)" } },
+          list: { sx: { p: 1 } },
         }}
       >
         {LANGS.map((l) => (
           <MenuItem
             key={l.value}
             lang={l.tag}
+            role="menuitemradio"
+            aria-checked={l.value === lang}
             selected={l.value === lang}
             onClick={() => {
               setLang(l.value);
               setAnchor(null);
             }}
             sx={{
-              borderRadius: "var(--ds-radius-join)",
-              "&:first-child": { borderRadius: "var(--ds-radius-media) var(--ds-radius-media) var(--ds-radius-join) var(--ds-radius-join)" },
-              "&:last-child": { borderRadius: "var(--ds-radius-join) var(--ds-radius-join) var(--ds-radius-media) var(--ds-radius-media)" },
+              borderRadius: "var(--ds-radius-pill)",
               minHeight: 40,
-              bgcolor: "var(--ds-canvas)",
-              "&.Mui-focusVisible": { outline: "2px solid var(--ds-focus)", outlineOffset: -2 },
-              "@media (pointer: coarse)": { minHeight: 48 },
-              fontFamily: MONO,
+              "@media (pointer: coarse)": { minHeight: "var(--ds-hit-min)" },
               fontSize: 14,
-              fontWeight: l.value === lang ? 700 : 400,
-              color: l.value === lang ? "var(--ing-ink)" : "var(--ing-ink-75)",
-              "&:hover": { bgcolor: "var(--ing-hover)", color: "var(--ing-ink)" },
-              "&.Mui-selected, &.Mui-selected:hover": { bgcolor: "var(--ds-tonal)", color: "var(--ds-on-tonal)" },
+              lineHeight: "20px",
+              fontWeight: 500,
+              color: "var(--ds-ink)",
+              "&.Mui-selected": { bgcolor: "transparent", color: "var(--ds-focus)" },
+              "&:hover, &.Mui-selected:hover": { bgcolor: "var(--ing-hover)" },
+              "&.Mui-focusVisible": { outline: "2px solid var(--ds-focus)", outlineOffset: -2 },
             }}
           >
             <ListItemText slotProps={{ primary: { sx: { fontFamily: "inherit", fontSize: "inherit", fontWeight: "inherit" } } }}>{l.label}</ListItemText>

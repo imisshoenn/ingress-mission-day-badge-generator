@@ -60,18 +60,20 @@ export function LabeledSlider(p: Props) {
             {p.label}
           </Typography>
           <Box
+            component="label"
+            className="value-field"
             sx={{
+              cursor: "text",
               display: "flex",
               alignItems: "center",
               gap: 0.5,
               px: 1,
               height: 32,
               "@media (pointer: coarse)": { height: 48 },
-              borderRadius: "var(--radius-pill)",
-              bgcolor: "var(--ing-well)",
-              border: "1px solid transparent",
-              transition: "border-color .16s ease",
-              "&:focus-within": { borderColor: "var(--ing-res)" },
+              boxShadow: "inset 0 -1px var(--ing-border-strong)",
+              "&:hover": { boxShadow: "inset 0 -1px var(--ing-ink)" },
+              "&:focus-within": { boxShadow: "inset 0 -2px var(--ds-focus)" },
+              "& .MuiInputBase-root, & input": { height: "100%" },
             }}
           >
             <InputBase

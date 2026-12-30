@@ -80,7 +80,7 @@ export const en = {
   "photo.center": "Center",
   "common.reset": "Reset",
   "photo.background": "Background",
-  "photo.backgroundHint": "Fills any gaps around the photo",
+  "photo.backgroundHint": "Fill gaps around the photo",
   "color.custom": "Custom color",
   "text.title": "Text",
   "text.eventName": "City / event name",

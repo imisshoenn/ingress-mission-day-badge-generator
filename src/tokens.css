@@ -20,7 +20,7 @@
   --ds-hit-main: 48px;
   --ds-radius-media: 16px;
   --ds-radius-overlay: 24px;
-  --ds-radius-join: 4px;
+  --ds-radius-workspace: 24px;
   --ds-radius-pill: 999px;
   --ds-shadow-tool: 0 4px 16px rgb(0 0 0 / 8%);
   --ds-shadow-overlay: 0 8px 24px rgb(0 0 0 / 18%);
@@ -35,7 +35,6 @@
   --ds-disabled: .38;
   --ds-rail: 80px;
   --ds-nav: 64px;
-  --ds-shadow-edge: rgb(0 0 0 / 4%);
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --ds-feedback: 0ms; }
@@ -58,6 +57,7 @@
   --ds-surface: #ffffff;
   --ds-ink: #191918;
   --ds-canvas: #f6f5f2;
+  --ds-menu: #ffffff;
   --ds-tonal: #ffe0ce;
   --ds-on-tonal: #592407;
   --ds-well: #efeeeb;
@@ -69,9 +69,9 @@
 [data-product="editor"].dark,
 [data-product="editor"][data-theme="dark"] {
   --ds-canvas: #191918;
+  --ds-menu: #2e2e2d;
   --ds-tonal: #533320;
   --ds-on-tonal: #ffdbc9;
-  --ds-shadow-edge: rgb(0 0 0 / 24%);
   --ds-surface: #212120;
   --ds-ink: #f7f7f5;
   --ds-well: #151514;
