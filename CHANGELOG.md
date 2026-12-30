@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- Round the preview workspace and keep its shadow inside the curved edge. Badge artwork and exported PNGs stay square.
+
 ## 1.4.0
 
 - Keep tools within reach on phones with fixed bottom navigation. Tap or swipe the handle to resize the editing panel.
