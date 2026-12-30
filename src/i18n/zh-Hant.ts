@@ -13,7 +13,7 @@ export const zhHant: Dict = {
   "app.editor": "編輯器",
   "app.trademark":
     "Ingress 和 Ingress Mission Day 是 Niantic Spatial, Inc. 的商標。本工具與 Niantic Spatial 無關，亦未獲其認可。圖片始終保留在你的瀏覽器中。",
-  "app.source": "原始碼（MIT）↗",
+  "app.source": "原始碼 ↗",
   "app.dropToAdd": "放開以新增",
   "app.dropFormats": "支援 JPEG、PNG、WebP、AVIF、TIFF、PSD 等格式",
   "app.language": "語言",

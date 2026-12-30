@@ -18,13 +18,13 @@ import { useRef, useState } from "react";
 import { useT } from "../i18n";
 import { combo, MOD, SHIFT } from "../lib/keys";
 import { moveItem, removeItems, select, selectAll, useStore, type Item } from "../lib/store";
-import { DISPLAY, MONO, SIZE, TOUCH } from "../theme";
+import { SANS, MONO, SIZE, TOUCH } from "../theme";
 import { BadgeCanvas } from "./BadgeCanvas";
 import { labelSx } from "./Rule";
 import { EyebrowPill, InsetCard } from "./Tray";
 
-/** Compact (tablet/phone) tile: 64px badge plus 6px padding each side. Add tile matches it. */
-const THUMB = 76;
+/** Compact (tablet/phone) tile: 64px badge plus 8px padding each side. Add tile matches it. */
+const THUMB = 80;
 
 /**
  * Image queue inside an Ingress tactical module frame.
@@ -45,6 +45,7 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>, id: string) => {
     if (e.button !== 0) return;
+    if (e.pointerType === "touch" && !(e.target as HTMLElement).closest("[data-drag-handle]")) return;
     if ((e.target as HTMLElement).closest("[data-no-drag]")) return;
     pending.current = { id, x: e.clientX, y: e.clientY, pointer: e.pointerId, el: e.currentTarget };
   };
@@ -101,15 +102,15 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, gap: 1 }}>
       {/* Module header */}
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center", px: 0.25, minHeight: 28, flex: "none" }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", px: 0.5, minHeight: 28, flex: "none" }}>
         <Typography
           sx={{
             flex: 1,
-            fontFamily: DISPLAY,
-            fontSize: 12.5,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
+            fontFamily: SANS,
+            fontSize: 16,
+            fontWeight: 600,
+            letterSpacing: "-0.02em",
+
             color: "var(--ing-ink)",
           }}
         >
@@ -122,18 +123,24 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
               checked={allSelected}
               indeterminate={multi && !allSelected}
               onChange={() => selectAll(!allSelected)}
-              sx={{ p: 0.5 }}
+              sx={{ p: 0.5, [TOUCH]: { width: 44, height: 44 } }}
               slotProps={{ input: { "aria-label": allSelected ? t("images.selectNone") : t("images.selectAll") } }}
             />
           </Tooltip>
         )}
-        {multi ? (
+        {multi || (horizontal && selected.length > 0) ? (
           <Tooltip title={t("images.delete_other", { n: selected.length })}>
             <IconButton
               size="small"
               onClick={() => removeItems([...selected])}
               aria-label={t("images.deleteSelected")}
-              sx={{ bgcolor: "var(--ing-well)", border: "1px solid var(--ing-border-strong)", width: 28, height: 28 }}
+              sx={{
+                bgcolor: "var(--ing-well)",
+                border: "1px solid var(--ing-border-strong)",
+                width: 28,
+                height: 28,
+                [TOUCH]: { width: 44, height: 44 },
+              }}
             >
               <DeleteOutlineRounded sx={{ fontSize: 16 }} />
             </IconButton>
@@ -145,8 +152,7 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
         )}
       </Stack>
 
-      {/* Recessed queue well */}
-      <InsetCard sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", bgcolor: "var(--ing-well)" }}>
+      <InsetCard sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
         <List
           ref={listRef}
           onPointerMove={onPointerMove}
@@ -158,7 +164,7 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
             p: 1,
             display: "flex",
             flexDirection: horizontal ? "row" : "column",
-            gap: 0.875,
+            gap: 1,
           }}
         >
           {items.map((item, index) => (
@@ -180,15 +186,17 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
             <Button
               fullWidth={!horizontal}
               variant="outlined"
-              startIcon={horizontal ? undefined : <AddRounded sx={{ fontSize: "17px !important" }} />}
+              startIcon={horizontal ? undefined : <AddRounded sx={{ fontSize: "16px !important" }} />}
               onClick={onAdd}
               aria-label={t("app.addImages")}
               sx={{
-                border: "1px dashed var(--ing-border-strong) !important",
+                border: "none",
                 bgcolor: "transparent",
                 color: "var(--ing-ink-75)",
                 "&:hover": { bgcolor: "var(--ing-hover)", borderColor: "var(--ing-res) !important", color: "var(--ing-ink)" },
-                ...(horizontal ? { width: THUMB, height: THUMB, minWidth: 0, p: 0, borderRadius: "4px" } : { minHeight: 38, borderRadius: "4px", fontSize: 12 }),
+                ...(horizontal
+                  ? { width: THUMB, height: THUMB, minWidth: 0, p: 0, borderRadius: "50%" }
+                  : { minHeight: 38, borderRadius: "var(--radius-pill)", fontSize: 12 }),
               }}
             >
               {horizontal ? <AddRounded /> : t("app.addImages")}
@@ -199,11 +207,11 @@ export function ImageList({ onAdd, horizontal }: { onAdd: () => void; horizontal
           <Typography
             sx={{
               ...labelSx,
-              fontSize: 11,
+              fontSize: 12,
+              [TOUCH]: { display: "none" },
               fontWeight: 400,
-              px: 1.25,
-              py: 0.875,
-              borderTop: "1px solid var(--ing-border)",
+              px: 1.5,
+              py: 1,
               color: "var(--ing-ink-55)",
             }}
           >
@@ -234,10 +242,14 @@ function Row(p: {
   const size = p.compact ? 64 : 48;
   const thumb =
     item.status === "ready" ? (
-      <BadgeCanvas item={item} size={size} radius={4} label={t("images.badgeFor", { name: item.name })} />
+      <BadgeCanvas item={item} size={size} label={t("images.badgeFor", { name: item.name })} />
     ) : (
-      <Box sx={{ width: size, height: size, borderRadius: "4px", display: "grid", placeItems: "center", bgcolor: "var(--ing-panel)" }}>
-        {item.status === "loading" ? <CircularProgress size={16} sx={{ color: "var(--ing-res)" }} /> : <ErrorOutlineRounded color="error" fontSize="small" />}
+      <Box sx={{ width: size, height: size, borderRadius: 0, display: "grid", placeItems: "center", bgcolor: "var(--ing-panel)" }}>
+        {item.status === "loading" ? (
+          <CircularProgress size={16} sx={{ color: "var(--ing-res)" }} />
+        ) : (
+          <ErrorOutlineRounded color="error" fontSize="small" />
+        )}
       </Box>
     );
   const number = String(p.index + 1).padStart(2, "0");
@@ -251,10 +263,10 @@ function Row(p: {
         flex: "none",
         width: p.compact ? "auto" : "100%",
         position: "relative",
-        borderRadius: "4px",
-        touchAction: "none",
+        borderRadius: 0,
+        touchAction: p.compact ? "pan-x" : "pan-y",
         transition: "transform .16s ease, box-shadow .16s ease",
-        ...(p.dragging && { transform: "scale(1.02)", boxShadow: "0 12px 28px rgba(0,0,0,.35)", zIndex: 2 }),
+        ...(p.dragging && { transform: "scale(1.02)", boxShadow: "var(--shadow-overlay)", zIndex: 2 }),
         "&:hover .row-delete": { opacity: 1 },
       }}
     >
@@ -265,81 +277,76 @@ function Row(p: {
         aria-current={p.active}
         title={item.error ?? t("images.dragToReorder", { name: item.name })}
         sx={{
-          gap: p.compact ? 0 : 1,
-          p: p.compact ? 0.75 : "8px 34px 8px 9px",
-          borderRadius: "4px",
-          bgcolor: p.active ? "var(--ing-res-soft)" : "var(--ing-panel-elevated)",
-          border: p.active ? "1px solid var(--ing-res)" : "1px solid var(--ing-border)",
+          gap: p.compact ? 0 : 1.5,
+          p: p.compact ? 1 : "8px 32px 8px 0",
+          [TOUCH]: { pr: p.compact ? 1 : 6 },
+          borderRadius: 0,
+          bgcolor: "transparent",
+          border: 0,
           cursor: p.dragging ? "grabbing" : "grab",
           flexDirection: p.compact ? "column" : "row",
-          transition: "background-color .16s ease, border-color .16s ease",
-          "&:hover": { bgcolor: p.active ? "var(--ing-res-soft)" : "var(--ing-hover)", borderColor: p.active ? "var(--ing-res)" : "var(--ing-border-strong)" },
-          "&.Mui-selected, &.Mui-selected:hover": {
-            bgcolor: "var(--ing-res-soft)",
-            borderColor: p.active ? "var(--ing-res)" : "var(--ing-border-strong)",
-          },
+          "&:hover, &.Mui-selected, &.Mui-selected:hover": { bgcolor: "transparent" },
+          "&:hover [data-drag-handle]": { outline: "2px solid var(--ing-res)" },
         }}
       >
         {!p.compact && (
-          <>
-            <Box sx={{ flex: "none", width: 32, textAlign: "center" }}>
-              <Typography
-                sx={{
-                  fontFamily: MONO,
-                  fontWeight: 700,
-                  fontSize: 13.5,
-                  lineHeight: 1.2,
-                  color: p.active ? "var(--ing-res)" : "var(--ing-ink)",
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {number}
-              </Typography>
-              <Typography sx={{ fontFamily: MONO, fontSize: 10, color: "var(--ing-ink-55)", mt: 0.25 }}>{ext(item.name)}</Typography>
-            </Box>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography
-                sx={{
-                  fontFamily: MONO,
-                  fontWeight: 600,
-                  fontSize: 12.5,
-                  lineHeight: 1.3,
-                  color: "var(--ing-ink)",
-                  display: "-webkit-box",
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: "vertical",
-                  overflow: "hidden",
-                  overflowWrap: "anywhere",
-                }}
-              >
-                {item.name.replace(/\.[^.]+$/, "").replace(/([-_.])/g, "$1\u200B")}
-              </Typography>
-              <Typography
-                noWrap
-                sx={{
-                  fontFamily: MONO,
-                  fontSize: 10.5,
-                  mt: 0.25,
-                  color: item.status === "error" ? "error.main" : "var(--ing-ink-55)",
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {item.status === "ready" ? `${item.width}×${item.height}` : item.status === "error" ? item.error : t("images.decoding")}
-              </Typography>
-            </Box>
-          </>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: SANS,
+                fontWeight: 600,
+                fontSize: 14,
+                lineHeight: "20px",
+                color: "var(--ing-ink)",
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {item.name.replace(/\.[^.]+$/, "").replace(/([-_.])/g, "$1\u200B")}
+            </Typography>
+            <Typography
+              noWrap
+              sx={{
+                fontFamily: MONO,
+                fontSize: 12,
+                mt: 0.5,
+                color: item.status === "error" ? "error.main" : "var(--ing-ink-55)",
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {item.status === "ready"
+                ? `${ext(item.name)} · ${item.width}×${item.height}`
+                : item.status === "error"
+                  ? item.error
+                  : t("images.decoding")}
+            </Typography>
+          </Box>
         )}
-        <Box sx={{ position: "relative", flex: "none", lineHeight: 0 }}>
+        <Box
+          data-drag-handle
+          sx={{
+            position: "relative",
+            flex: "none",
+            lineHeight: 0,
+            order: -1,
+            touchAction: "none",
+            outlineOffset: 2,
+            outline: p.active ? "2px solid var(--ing-res)" : undefined,
+          }}
+        >
           {thumb}
           {(p.showCheck || p.compact) && (
             <Checkbox
               size="small"
               checked={p.selected}
               data-no-drag
-              icon={<Box sx={{ width: 17, height: 17, borderRadius: "3px", border: "1.5px solid #EEF0E3", bgcolor: "rgba(15,15,15,.55)" }} />}
+              icon={<Box sx={{ width: 20, height: 20, borderRadius: "50%", border: "1.5px solid #EEF0E3", bgcolor: "rgba(15,15,15,.55)" }} />}
               checkedIcon={
-                <Box sx={{ width: 17, height: 17, borderRadius: "3px", bgcolor: "var(--ing-res)", display: "grid", placeItems: "center" }}>
-                  <CheckRounded sx={{ fontSize: 13, color: "#fff" }} />
+                <Box sx={{ width: 20, height: 20, borderRadius: "50%", bgcolor: "var(--ing-res)", display: "grid", placeItems: "center" }}>
+                  <CheckRounded sx={{ fontSize: 16, color: "var(--ing-on-ink)" }} />
                 </Box>
               }
               onClick={(e) => {
@@ -347,7 +354,7 @@ function Row(p: {
                 select(item.id, "toggle");
               }}
               slotProps={{ input: { "aria-label": t("images.selectOne", { name: item.name }) } }}
-              sx={{ position: "absolute", top: 4, right: 4, p: 0.25, [TOUCH]: { top: -5, right: -5, p: "9px" } }}
+              sx={{ position: "absolute", top: 4, right: 4, p: 0.5, [TOUCH]: { top: -4, right: -4, width: 44, height: 44 } }}
             />
           )}
           {p.compact && (
@@ -356,11 +363,11 @@ function Row(p: {
                 position: "absolute",
                 bottom: 4,
                 left: 4,
-                px: 0.6,
-                borderRadius: "2px",
+                px: 0.5,
+                borderRadius: "var(--radius-pill)",
                 fontFamily: MONO,
-                fontSize: 10,
-                fontWeight: 700,
+                fontSize: 12,
+                fontWeight: 600,
                 lineHeight: "16px",
                 bgcolor: "rgba(15,15,15,.84)",
                 color: "#EEF0E3",
@@ -382,19 +389,19 @@ function Row(p: {
           sx={{
             position: "absolute",
             top: "50%",
-            right: 6,
+            right: 2,
             transform: "translateY(-50%)",
-            width: 24,
-            height: 24,
+            width: 30,
+            height: 30,
             [TOUCH]: { width: SIZE.touch, height: SIZE.touch },
-            borderRadius: "3px",
+            borderRadius: "50%",
             color: "var(--ing-ink-55)",
             opacity: { xs: 1, md: p.active ? 0.85 : 0.45 },
             transition: "opacity .15s, background-color .15s, color .15s",
-            "&:hover, &:focus-visible": { opacity: 1, bgcolor: "error.main", color: "#fff" },
+            "&:hover, &:focus-visible": { opacity: 1, bgcolor: "transparent", color: "error.main" },
           }}
         >
-          <CloseRounded sx={{ fontSize: 14 }} />
+          <CloseRounded sx={{ fontSize: 16 }} />
         </IconButton>
       )}
     </ListItem>

@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
-import { MONO } from "../theme";
+import { SANS } from "../theme";
 
 export type SegmentedOption<T extends string> = {
   value: T;
@@ -9,10 +9,6 @@ export type SegmentedOption<T extends string> = {
   title?: string;
 };
 
-/**
- * Ingress tactical segmented switch: crisp 4px framed track with high-contrast inverted active segment
- * (#EEF0E3 on #0F0F0F in dark mode; #0F0F0F on #EEF0E3 in light mode) and keyboard arrow navigation.
- */
 export function SegmentedControl<T extends string>({
   value,
   onChange,
@@ -54,11 +50,11 @@ export function SegmentedControl<T extends string>({
         display: fullWidth ? "flex" : "inline-flex",
         width: fullWidth ? "100%" : "auto",
         alignItems: "center",
-        gap: "2px",
-        p: "3px",
-        borderRadius: "4px",
-        bgcolor: "var(--ing-well)",
-        border: "1px solid var(--ing-border-strong)",
+        gap: 0,
+        p: 0,
+        borderRadius: "var(--radius-pill)",
+        bgcolor: "transparent",
+        border: 0,
         flex: "none",
       }}
     >
@@ -84,22 +80,22 @@ export function SegmentedControl<T extends string>({
               gap: 0.5,
               height,
               minWidth: iconOnly ? 32 : 0,
-              px: iconOnly ? 0 : size === "sm" ? 1 : 1.5,
+              px: iconOnly ? 0 : 0.5,
               border: 0,
-              borderRadius: "2px",
+              borderRadius: "var(--radius-pill)",
               cursor: "pointer",
-              fontFamily: MONO,
-              fontSize: size === "sm" ? 11 : 12,
-              fontWeight: active ? 700 : 500,
-              letterSpacing: iconOnly ? 0 : "0.06em",
-              textTransform: iconOnly ? "none" : "uppercase",
+              fontFamily: SANS,
+              fontSize: size === "sm" ? 12 : 14,
+              fontWeight: 600,
+              "@media (pointer: coarse)": { minHeight: 44, minWidth: iconOnly ? 44 : 0 },
               lineHeight: 1,
               whiteSpace: "nowrap",
               userSelect: "none",
-              bgcolor: active ? "var(--ing-ink)" : "transparent",
-              color: active ? "var(--ing-on-ink)" : "var(--ing-ink-55)",
+              bgcolor: active ? "var(--ing-well)" : "transparent",
+
+              color: active ? "var(--ing-ink)" : "var(--ing-ink-55)",
               transition: "background-color .14s ease, color .14s ease",
-              "&:hover": { color: active ? "var(--ing-on-ink)" : "var(--ing-ink)" },
+              "&:hover": { color: "var(--ing-ink)" },
               "&:focus-visible": { outline: "2px solid var(--ing-res)", outlineOffset: 1 },
               "& svg": { fontSize: 16, display: "block" },
             }}

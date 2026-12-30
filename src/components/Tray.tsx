@@ -3,9 +3,6 @@ import type { SxProps, Theme } from "@mui/material/styles";
 import type { ReactNode } from "react";
 import { MONO } from "../theme";
 
-/**
- * Ingress tactical module frame: sharp 6px obsidian/paper panel with 1px architectural hairline border.
- */
 export function Tray({
   children,
   sx,
@@ -24,9 +21,8 @@ export function Tray({
       sx={[
         {
           bgcolor: "var(--ing-panel)",
-          border: "1px solid var(--ing-border)",
-          borderRadius: "6px",
-          p: 1.25,
+
+          p: 1.5,
           minHeight: 0,
           minWidth: 0,
           display: "flex",
@@ -40,16 +36,12 @@ export function Tray({
   );
 }
 
-/** Inner recessed module block inside a Tray with crisp 4px corners and hairline framing. */
 export function InsetCard({ children, sx, className }: { children: ReactNode; sx?: SxProps<Theme>; className?: string }) {
   return (
     <Box
       className={className}
       sx={[
         {
-          bgcolor: "var(--ing-panel-elevated)",
-          borderRadius: "4px",
-          border: "1px solid var(--ing-border)",
           minWidth: 0,
         },
         ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
@@ -60,7 +52,6 @@ export function InsetCard({ children, sx, className }: { children: ReactNode; sx
   );
 }
 
-/** Ingress tactical status tag with optional faction indicator square (RES blue or ENL green). */
 export function EyebrowPill({
   children,
   dot = true,
@@ -82,18 +73,15 @@ export function EyebrowPill({
         {
           display: "inline-flex",
           alignItems: "center",
-          gap: 0.75,
+          gap: 1,
           px: 1,
-          py: 0.375,
-          borderRadius: "3px",
-          bgcolor: "var(--ing-well)",
-          border: "1px solid var(--ing-border)",
+          py: 0.5,
+
           color: "var(--ing-ink-75)",
           fontFamily: MONO,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: 600,
-          letterSpacing: "0.06em",
-          textTransform: "uppercase",
+
           lineHeight: "15px",
           whiteSpace: "nowrap",
         },
@@ -107,7 +95,7 @@ export function EyebrowPill({
           sx={{
             width: 6,
             height: 6,
-            borderRadius: "1px",
+            borderRadius: "50%",
             bgcolor: tone === "enl" ? "var(--ing-enl)" : "var(--ing-res)",
             flex: "none",
           }}
@@ -118,7 +106,6 @@ export function EyebrowPill({
   );
 }
 
-/** Monospace telemetry / spec readout chip. */
 export function TokenChip({ children, sx }: { children: ReactNode; sx?: SxProps<Theme> }) {
   return (
     <Box
@@ -127,14 +114,12 @@ export function TokenChip({ children, sx }: { children: ReactNode; sx?: SxProps<
         {
           display: "inline-flex",
           alignItems: "center",
-          px: 0.875,
-          py: 0.25,
-          borderRadius: "3px",
-          bgcolor: "var(--ing-well)",
-          border: "1px solid var(--ing-border)",
+          px: 1,
+          py: 0.5,
+
           color: "var(--ing-ink-75)",
           fontFamily: MONO,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: 500,
           letterSpacing: "0.03em",
           lineHeight: "15px",

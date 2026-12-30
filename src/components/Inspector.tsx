@@ -22,37 +22,37 @@ import { exportActive, exportZip, readyItems, readySelected } from "../lib/expor
 import { areaCenter, coverScale, normalizeAngle } from "../lib/geometry";
 import { fileNameFor, fitTextSize, itemChecks, textChecks } from "../lib/scene";
 import { commit, resetText, selectActive, selectTemplate, setText, setTransform, TEXT_DEFAULTS, useStore } from "../lib/store";
-import { DISPLAY, MONO, TOUCH } from "../theme";
+import { SANS, MONO, TOUCH } from "../theme";
 import { BadgeCanvas } from "./BadgeCanvas";
 import { Checks } from "./Checks";
 import { LabeledSlider } from "./LabeledSlider";
 import { labelSx } from "./Rule";
 import { SegmentedControl } from "./SegmentedControl";
-import { EyebrowPill, InsetCard, TokenChip } from "./Tray";
+import { InsetCard, TokenChip } from "./Tray";
 
 export type InspectorTab = "photo" | "text" | "export";
 
 function Group({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <InsetCard sx={{ p: 1.75 }}>
+    <InsetCard sx={{ p: 2 }}>
       <Stack
         direction="row"
         sx={{
           alignItems: "center",
           justifyContent: "space-between",
           mb: 1.5,
-          pb: 1,
-          borderBottom: "1px solid var(--ing-border)",
+          pb: 0,
+
           minHeight: 28,
         }}
       >
         <Typography
           sx={{
-            fontFamily: DISPLAY,
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
+            fontFamily: SANS,
+            fontSize: 16,
+            fontWeight: 600,
+            letterSpacing: "-0.02em",
+            textTransform: "none",
             color: "var(--ing-ink)",
           }}
         >
@@ -60,7 +60,7 @@ function Group({ title, action, children }: { title: string; action?: ReactNode;
         </Typography>
         {action}
       </Stack>
-      <Stack spacing={1.75}>{children}</Stack>
+      <Stack spacing={2}>{children}</Stack>
     </InsetCard>
   );
 }
@@ -69,8 +69,8 @@ function ColorPicker({ label, value, colors, onChange }: { label: string; value:
   const t = useT();
   return (
     <Box>
-      <Typography sx={{ fontFamily: MONO, fontSize: 11.5, fontWeight: 500, color: "var(--ing-ink-75)", mb: 1 }}>{label}</Typography>
-      <Stack direction="row" useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", gap: 0.875, "& > button, & > label": { flex: "none" } }}>
+      <Typography sx={{ fontFamily: SANS, fontSize: 14, fontWeight: 500, color: "var(--ing-ink-75)", mb: 1 }}>{label}</Typography>
+      <Stack direction="row" useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", gap: 1, "& > button, & > label": { flex: "none" } }}>
         {colors.map((c) => {
           const active = value.toLowerCase() === c;
           return (
@@ -84,9 +84,9 @@ function ColorPicker({ label, value, colors, onChange }: { label: string; value:
               sx={{
                 width: 28,
                 height: 28,
-                [TOUCH]: { width: 34, height: 34 },
+                [TOUCH]: { width: 44, height: 44 },
                 p: 0,
-                borderRadius: "4px",
+                borderRadius: "50%",
                 cursor: "pointer",
                 bgcolor: c,
                 border: "1px solid var(--ing-border-strong)",
@@ -109,14 +109,21 @@ function ColorPicker({ label, value, colors, onChange }: { label: string; value:
             position: "relative",
             width: 28,
             height: 28,
-            [TOUCH]: { width: 34, height: 34 },
-            borderRadius: "4px",
+            [TOUCH]: { width: 44, height: 44 },
+            borderRadius: "50%",
             cursor: "pointer",
+            "&:focus-within": { outline: "2px solid var(--ing-res)", outlineOffset: 2 },
             border: "1px solid var(--ing-border-strong)",
             background: "conic-gradient(#ff5f6d,#ffc371,#7cffb2,#22c3e6,#8a7dff,#ff5fd2,#ff5f6d)",
           }}
         >
-          <input type="color" value={value} onChange={(e) => onChange(e.target.value)} style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }} />
+          <input
+            type="color"
+            aria-label={t("color.custom")}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" }}
+          />
         </Box>
         <TokenChip sx={{ ml: "auto" }}>{value.toUpperCase()}</TokenChip>
       </Stack>
@@ -144,30 +151,9 @@ function PhotoTab() {
     <>
       <Group title={t("photo.placement")}>
         {!item || item.status !== "ready" ? (
-          <Typography sx={{ fontFamily: MONO, fontSize: 12, color: "var(--ing-ink-55)" }}>{t("photo.empty")}</Typography>
+          <Typography sx={{ fontFamily: SANS, fontSize: 14, color: "var(--ing-ink-55)" }}>{t("photo.empty")}</Typography>
         ) : (
           <>
-            <Box
-              sx={{
-                px: 1.25,
-                py: 0.875,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 1.25,
-                borderRadius: "4px",
-                bgcolor: "var(--ing-well)",
-                border: "1px solid var(--ing-border)",
-              }}
-            >
-              <Typography noWrap sx={{ fontFamily: MONO, fontWeight: 600, fontSize: 12, color: "var(--ing-ink)" }}>
-                {item.name}
-              </Typography>
-              <TokenChip sx={{ bgcolor: "var(--ing-panel-elevated)", flex: "none" }}>
-                {item.width}×{item.height}
-                {item.via && item.via !== "browser" ? ` · ${item.via.toUpperCase()}` : ""}
-              </TokenChip>
-            </Box>
             <LabeledSlider
               label={t("photo.zoom")}
               min={Math.log(MIN_ZOOM)}
@@ -216,25 +202,24 @@ function PhotoTab() {
                 />
               </Box>
             </Stack>
-            {/* Four equal-width tactical framed actions, 2 × 2 on phones */}
             <Box
               sx={{
                 display: "grid",
                 gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(4, minmax(0, 1fr))" },
-                gap: 0.75,
-                "& .MuiButton-root": { whiteSpace: "nowrap", paddingInline: 0.75, fontSize: 11 },
+                gap: 0.5,
+                "& .MuiButton-root": { whiteSpace: "nowrap", paddingInline: 0.5, fontSize: 12 },
               }}
             >
-              <Button variant="outlined" size="small" onClick={actions.fill}>
+              <Button variant="text" size="small" onClick={actions.fill}>
                 {t("photo.fill")}
               </Button>
-              <Button variant="outlined" size="small" onClick={actions.fit}>
+              <Button variant="text" size="small" onClick={actions.fit}>
                 {t("photo.fit")}
               </Button>
-              <Button variant="outlined" size="small" onClick={actions.center}>
+              <Button variant="text" size="small" onClick={actions.center}>
                 {t("photo.center")}
               </Button>
-              <Button variant="outlined" size="small" onClick={actions.reset} startIcon={<RestartAltRounded sx={{ fontSize: "14px !important" }} />}>
+              <Button variant="text" size="small" onClick={actions.reset} startIcon={<RestartAltRounded sx={{ fontSize: "16px !important" }} />}>
                 {t("common.reset")}
               </Button>
             </Box>
@@ -262,6 +247,7 @@ function TextTab() {
   const tpl = selectTemplate(s);
   const weights = s.assets?.fonts.fonts ?? [];
   const checks = textChecks(s);
+  const emptyHint = checks.find((c) => c.id === "noText");
   const overflow = checks.some((c) => c.id === "overflow");
   const centerY = tpl?.text.centerY ?? 516.5;
 
@@ -269,17 +255,28 @@ function TextTab() {
     <Group
       title={t("text.title")}
       action={
-        <Button size="small" variant="text" onClick={resetText} startIcon={<RestartAltRounded sx={{ fontSize: "14px !important" }} />} sx={{ minHeight: 26, px: 1, fontSize: 11 }}>
+        <Button
+          size="small"
+          variant="text"
+          onClick={resetText}
+          startIcon={<RestartAltRounded sx={{ fontSize: "16px !important" }} />}
+          sx={{ minHeight: 26, px: 1, fontSize: 12 }}
+        >
           {t("common.reset")}
         </Button>
       }
     >
       <Box>
-        <Typography component="label" htmlFor="event-name" sx={{ display: "block", fontFamily: MONO, fontSize: 11.5, fontWeight: 500, color: "var(--ing-ink-75)", mb: 0.75 }}>
+        <Typography
+          component="label"
+          htmlFor="event-name"
+          sx={{ display: "block", fontFamily: SANS, fontSize: 14, fontWeight: 500, color: "var(--ing-ink-75)", mb: 1 }}
+        >
           {t("text.eventName")}
         </Typography>
         <TextField
           id="event-name"
+          helperText={emptyHint?.label}
           placeholder="BEIJING 2027"
           value={text.content}
           onChange={(e) => setText({ content: e.target.value })}
@@ -287,17 +284,28 @@ function TextTab() {
           size="small"
           autoComplete="off"
           slotProps={{
-            htmlInput: { maxLength: 48, spellCheck: false, style: { fontWeight: 600, fontSize: 14.5, letterSpacing: "0.04em", padding: "9px 11px" } },
+            formHelperText: { sx: { color: "var(--ing-ink-55)", fontSize: 14, mx: 1.5, mt: 1 } },
+            htmlInput: { maxLength: 48, spellCheck: false, style: { fontWeight: 600, fontSize: 16, letterSpacing: "normal", padding: "8px 12px" } },
           }}
         />
+        <Checks checks={checks.filter((c) => c.id !== "noText")} />
+        {overflow && (
+          <Button variant="text" size="small" onClick={() => setText({ size: fitTextSize(s) })}>
+            {t("text.autoFit")}
+          </Button>
+        )}
       </Box>
       <FormControlLabel
-        sx={{ mx: 0, gap: 1.25, "& .MuiFormControlLabel-label": { fontFamily: MONO, fontSize: 12, fontWeight: 600, letterSpacing: "0.04em", color: "var(--ing-ink)" } }}
+        sx={{
+          mx: 0,
+          gap: 1.5,
+          "& .MuiFormControlLabel-label": { fontFamily: SANS, fontSize: 14, fontWeight: 500, letterSpacing: "normal", color: "var(--ing-ink)" },
+        }}
         control={<Switch checked={text.uppercase} onChange={(e) => setText({ uppercase: e.target.checked })} />}
         label={t("text.allCaps")}
       />
       <Box>
-        <Typography sx={{ fontFamily: MONO, fontSize: 11.5, fontWeight: 500, color: "var(--ing-ink-75)", mb: 0.75 }}>{t("text.weight")}</Typography>
+        <Typography sx={{ fontFamily: SANS, fontSize: 14, fontWeight: 500, color: "var(--ing-ink-75)", mb: 1 }}>{t("text.weight")}</Typography>
         <SegmentedControl
           size="sm"
           fullWidth
@@ -338,13 +346,12 @@ function TextTab() {
         onChange={(v) => setText({ centerY: v })}
         onReset={() => setText({ centerY })}
       />
-      <ColorPicker label={t("text.color")} value={text.color} colors={["#ffffff", "#0991fd", "#3ad45a", "#ffd24a"]} onChange={(v) => setText({ color: v })} />
-      <Checks checks={checks} />
-      {overflow && (
-        <Button variant="outlined" size="small" onClick={() => setText({ size: fitTextSize(s) })}>
-          {t("text.autoFit")}
-        </Button>
-      )}
+      <ColorPicker
+        label={t("text.color")}
+        value={text.color}
+        colors={["#ffffff", "#0991fd", "#3ad45a", "#ffd24a"]}
+        onChange={(v) => setText({ color: v })}
+      />
     </Group>
   );
 }
@@ -354,20 +361,20 @@ function Preview() {
   const item = useStore(selectActive);
   return (
     <Group title={t("preview.title")}>
-      <Stack direction="row" spacing={1.75} sx={{ alignItems: "flex-end" }}>
-        <Stack spacing={0.75} sx={{ alignItems: "center" }}>
-          <Box sx={{ borderRadius: "4px", overflow: "hidden", lineHeight: 0, border: "1px solid var(--ing-border-strong)" }}>
-            <BadgeCanvas item={item} size={184} radius={0} label={t("preview.output")} />
+      <Stack direction="row" useFlexGap spacing={2} sx={{ alignItems: "flex-end", flexWrap: "wrap" }}>
+        <Stack spacing={1} sx={{ alignItems: "center" }}>
+          <Box sx={{ lineHeight: 0 }}>
+            <BadgeCanvas item={item} size={154} label={t("preview.output")} />
           </Box>
           <TokenChip>{t("preview.outputCaption")}</TokenChip>
         </Stack>
         <Stack spacing={1} sx={{ alignItems: "center" }}>
-          <Box sx={{ borderRadius: "4px", overflow: "hidden", lineHeight: 0, border: "1px solid var(--ing-border-strong)" }}>
-            <BadgeCanvas item={item} size={80} radius={0} label={t("preview.at", { n: 84 })} />
+          <Box sx={{ lineHeight: 0 }}>
+            <BadgeCanvas item={item} size={84} label={t("preview.at", { n: 84 })} />
           </Box>
           <TokenChip>84 px</TokenChip>
-          <Box sx={{ borderRadius: "3px", overflow: "hidden", lineHeight: 0, border: "1px solid var(--ing-border-strong)" }}>
-            <BadgeCanvas item={item} size={42} radius={0} label={t("preview.at", { n: 42 })} />
+          <Box sx={{ lineHeight: 0 }}>
+            <BadgeCanvas item={item} size={42} label={t("preview.at", { n: 42 })} />
           </Box>
           <TokenChip>42 px</TokenChip>
         </Stack>
@@ -399,51 +406,18 @@ function ExportTab() {
   }, [s.consentNudge]);
 
   return (
-    <Group title={t("export.title")} action={<EyebrowPill tone="enl">PNG</EyebrowPill>}>
+    <Group title={t("export.title")} action={<TokenChip>512 × 512 PNG</TokenChip>}>
       <Box
         sx={{
-          px: 2,
-          py: 1.75,
-          borderRadius: "4px",
-          bgcolor: "var(--ing-well)",
-          border: "1px solid var(--ing-border)",
-          display: "flex",
-          alignItems: "baseline",
-          gap: 1.25,
-        }}
-      >
-        <Typography
-          sx={{
-            fontFamily: DISPLAY,
-            fontSize: 38,
-            fontWeight: 700,
-            letterSpacing: "0.02em",
-            lineHeight: 1,
-            color: "var(--ing-ink)",
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          512
-        </Typography>
-        <Typography sx={{ fontFamily: MONO, fontSize: 13, fontWeight: 500, color: "var(--ing-ink-75)" }}>× 512 PX · PNG</Typography>
-      </Box>
-
-      <Box
-        sx={{
-          px: 1.25,
-          py: 0.875,
-          borderRadius: "4px",
-          bgcolor: "var(--ing-well)",
-          border: nudge ? "1.5px solid var(--ing-res)" : "1px solid var(--ing-border-strong)",
           animation: nudge ? `${shake} .5s` : undefined,
-          transition: "border-color .16s ease",
+          "& .MuiTypography-root": { color: nudge ? "var(--ing-res)" : "var(--ing-ink)" },
         }}
       >
         <FormControlLabel
-          sx={{ m: 0, alignItems: "flex-start" }}
-          control={<Checkbox size="small" checked={s.rights} onChange={(e) => useStore.setState({ rights: e.target.checked })} sx={{ pt: 0.25 }} />}
+          sx={{ m: 0, alignItems: "center" }}
+          control={<Checkbox size="small" checked={s.rights} onChange={(e) => useStore.setState({ rights: e.target.checked })} sx={{ pl: 0 }} />}
           label={
-            <Typography sx={{ fontFamily: MONO, fontSize: 12, lineHeight: 1.5, color: "var(--ing-ink)", pt: 0.25 }}>
+            <Typography sx={{ fontFamily: SANS, fontSize: 14, lineHeight: 1.5, color: "var(--ing-ink)", pt: 0.5 }}>
               {t("export.permission")}
             </Typography>
           }
@@ -454,11 +428,6 @@ function ExportTab() {
         variant="contained"
         size="large"
         startIcon={<DownloadRounded />}
-        endIcon={
-          <Box component="span" aria-hidden="true" sx={{ fontFamily: MONO, fontSize: 15, lineHeight: 1 }}>
-            »
-          </Box>
-        }
         disabled={!item || item.status !== "ready" || s.busy}
         onClick={exportActive}
       >
@@ -476,9 +445,7 @@ function ExportTab() {
         </Button>
       )}
 
-      <Typography sx={{ fontFamily: MONO, fontSize: 11.5, color: "var(--ing-ink-55)", lineHeight: 1.5 }}>
-        {t("export.review")}
-      </Typography>
+      <Typography sx={{ fontFamily: SANS, fontSize: 14, color: "var(--ing-ink-55)", lineHeight: 1.5 }}>{t("export.review")}</Typography>
 
       {ready.length > 1 && (
         <Accordion disableGutters>
@@ -486,7 +453,7 @@ function ExportTab() {
             <Typography sx={labelSx}>{t("export.zipNames")}</Typography>
           </AccordionSummary>
           <AccordionDetails>
-            <Box component="ol" sx={{ m: 0, pl: 2.25, fontFamily: MONO, fontSize: 11, color: "var(--ing-ink-75)", wordBreak: "break-all" }}>
+            <Box component="ol" sx={{ m: 0, pl: 2, fontFamily: MONO, fontSize: 12, color: "var(--ing-ink-75)", wordBreak: "break-all" }}>
               {ready.map((i, n) => (
                 <li key={i.id}>{fileNameFor(s, i, n, ready.length)}</li>
               ))}
@@ -498,24 +465,26 @@ function ExportTab() {
   );
 }
 
-export function Inspector({ tab, onTab }: { tab: InspectorTab; onTab: (t: InspectorTab) => void }) {
+export function Inspector({ tab, onTab, compact }: { compact: boolean; tab: InspectorTab; onTab: (t: InspectorTab) => void }) {
   const t = useT();
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, gap: 1 }}>
-      <Box sx={{ flex: "none" }}>
-        <SegmentedControl
-          fullWidth
-          aria-label={t("tab.label")}
-          value={tab}
-          onChange={onTab}
-          options={[
-            { value: "photo", label: t("tab.photo") },
-            { value: "text", label: t("tab.text") },
-            { value: "export", label: t("tab.export") },
-          ]}
-        />
-      </Box>
-      <Stack spacing={1} sx={{ flex: 1, minHeight: 0, overflow: "auto" }} role="tabpanel">
+      {!compact && (
+        <Box sx={{ flex: "none" }}>
+          <SegmentedControl
+            fullWidth
+            aria-label={t("tab.label")}
+            value={tab}
+            onChange={onTab}
+            options={[
+              { value: "photo", label: t("tab.photo") },
+              { value: "text", label: t("tab.text") },
+              { value: "export", label: t("tab.export") },
+            ]}
+          />
+        </Box>
+      )}
+      <Stack key={tab} spacing={1} sx={{ flex: 1, minHeight: 0, overflow: "auto", overscrollBehavior: "contain" }}>
         {tab === "photo" && <PhotoTab />}
         {tab === "text" && (
           <>

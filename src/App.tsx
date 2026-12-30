@@ -1,6 +1,11 @@
+import PhotoLibraryOutlined from "@mui/icons-material/PhotoLibraryOutlined";
+import TuneRounded from "@mui/icons-material/TuneRounded";
+import TitleRounded from "@mui/icons-material/TitleRounded";
+import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
+import Popover from "@mui/material/Popover";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import DownloadRounded from "@mui/icons-material/DownloadRounded";
-import UploadFileRounded from "@mui/icons-material/UploadFileRounded";
+import AddPhotoAlternateOutlined from "@mui/icons-material/AddPhotoAlternateOutlined";
 import Backdrop from "@mui/material/Backdrop";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -8,7 +13,6 @@ import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useColorScheme, useTheme } from "@mui/material/styles";
@@ -21,14 +25,14 @@ import { labelSx } from "./components/Rule";
 import { Stage } from "./components/Stage";
 import { ThemeModeSwitch } from "./components/ThemeModeSwitch";
 import { Toasts } from "./components/Toasts";
-import { EyebrowPill, InsetCard, TokenChip, Tray } from "./components/Tray";
+import { InsetCard, Tray } from "./components/Tray";
 import { useT } from "./i18n";
 import { actions } from "./lib/actions";
 import { loadAssets } from "./lib/assets";
 import { ACCEPT } from "./lib/decode";
 import { exportActive } from "./lib/exporting";
 import { addFiles, loadSample, moveActive, removeItems, selectActive, selectAll, selectTemplate, useStore } from "./lib/store";
-import { DISPLAY, MONO, SIZE } from "./theme";
+import { MONO } from "./theme";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -54,12 +58,42 @@ export default function App() {
     });
   }, [dark]);
   const t = useT();
-  // Three columns and full tactical text buttons from lg (1200px).
+  const narrow = useMediaQuery(theme.breakpoints.down("md"));
+  const [settings, setSettings] = useState<HTMLElement | null>(null);
+  const [library, setLibrary] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const openTab = (next: InspectorTab) => {
+    setTab(next);
+    setLibrary(false);
+    setCollapsed(false);
+  };
+  useEffect(() => {
+    if (!narrow) {
+      setSettings(null);
+      setLibrary(false);
+      setCollapsed(false);
+    }
+  }, [narrow]);
+
+  // Keep the text field and the badge above the on-screen keyboard.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!narrow || !viewport) return;
+    const sync = () => {
+      if (viewport.scale === 1) document.documentElement.style.setProperty("--editor-height", viewport.height + "px");
+    };
+    sync();
+    viewport.addEventListener("resize", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      document.documentElement.style.removeProperty("--editor-height");
+    };
+  }, [narrow]);
   const large = useMediaQuery(theme.breakpoints.up("lg"));
 
   const browse = () => fileInput.current?.click();
   const download = async () => {
-    if (!useStore.getState().rights) setTab("export");
+    if (!useStore.getState().rights) openTab("export");
     const ok = await exportActive();
     if (ok) {
       setSavedFlash(true);
@@ -78,7 +112,8 @@ export default function App() {
         useStore.setState((s) => ({ assets: a, templateId: a.templates.some((t) => t.id === s.templateId) ? s.templateId : a.templates[0].id }));
         const s = useStore.getState();
         const tpl = selectTemplate(s);
-        if (tpl && (s.text.centerY < tpl.text.minY || s.text.centerY > tpl.text.maxY)) useStore.setState({ text: { ...s.text, centerY: tpl.text.centerY } });
+        if (tpl && (s.text.centerY < tpl.text.minY || s.text.centerY > tpl.text.maxY))
+          useStore.setState({ text: { ...s.text, centerY: tpl.text.centerY } });
         // https://md.ingress.observer/?sample opens the editor with the sample photo loaded.
         const url = new URL(location.href);
         if (url.searchParams.has("sample")) {
@@ -175,317 +210,171 @@ export default function App() {
     return () => window.removeEventListener("keydown", key);
   }, []);
 
-  return (
-    <Box
+  const footer = (
+    <Stack
+      component="footer"
+      direction={narrow ? "column" : "row"}
+      spacing={1}
       sx={{
-        display: "flex",
-        flexDirection: "column",
-        height: { md: "100dvh" },
-        minHeight: "100dvh",
-        bgcolor: "var(--ing-bg)",
+        flex: "none",
+        alignItems: { sm: "center" },
+        justifyContent: "space-between",
       }}
     >
-      {/* Razor-thin Resistance → Enlightened faction horizon line at top of viewport */}
-      <Box aria-hidden="true" sx={{ height: 2, flex: "none", background: "var(--ing-faction-bar)" }} />
-
-      <Box
+      <Typography sx={{ ...labelSx, fontSize: 12, fontWeight: 400 }}>{t("app.trademark")}</Typography>
+      <Stack
+        direction="row"
+        spacing={2}
         sx={{
-          flex: 1,
-          minHeight: 0,
-          display: "flex",
-          flexDirection: "column",
-          px: { xs: 1.5, md: 2.5 },
-          py: { xs: 1.25, md: 1.75 },
-          gap: { xs: 1.5, md: 1.75 },
+          alignItems: "center",
+          flex: "none",
+          "& a": {
+            ...labelSx,
+            display: "inline-flex",
+            alignItems: "center",
+            fontSize: 12,
+            lineHeight: 1.5,
+            color: "var(--ing-ink-75)",
+            "&:hover": { color: "var(--ing-res)" },
+            "@media (pointer: coarse)": { minHeight: 44, minWidth: 44 },
+          },
         }}
       >
-        {/* Top bar — ingress.com uppercase Orbitron wordmark + framed tactical actions */}
-        <Box
-          component="header"
-          sx={{
-            flex: "none",
-            display: "flex",
-            flexWrap: { xs: "wrap", sm: "nowrap" },
-            alignItems: "center",
-            columnGap: { xs: 1, sm: 1.5 },
-            rowGap: 1.25,
-            minHeight: 44,
-            pb: { xs: 0.75, md: 1 },
-            borderBottom: "1px solid var(--ing-border)",
-          }}
+        <Link
+          href={`https://github.com/imisshoenn/ingress-mission-day-badge-generator/releases/tag/v${__APP_VERSION__}`}
+          target="_blank"
+          rel="noopener"
+          underline="hover"
         >
-          <Box
-            component="img"
-            src={`${BASE}brand/logo-256.webp`}
-            alt=""
-            sx={(th) => ({ width: 32, height: 32, flex: "none", borderRadius: "4px", ...th.applyStyles("dark", { display: "none" }) })}
-          />
-          <Box
-            component="img"
-            src={`${BASE}brand/logo-256-dark.webp`}
-            alt=""
-            sx={(th) => ({ display: "none", width: 32, height: 32, flex: "none", borderRadius: "4px", ...th.applyStyles("dark", { display: "block" }) })}
-          />
-          <Box sx={{ minWidth: 0, flex: 1, flexBasis: { xs: "calc(100% - 44px)", sm: "auto" } }}>
-            <Typography
-              component="h1"
-              sx={{
-                fontFamily: DISPLAY,
-                fontSize: { xs: 14, sm: 15, md: 16 },
-                fontWeight: 700,
-                lineHeight: 1.25,
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: "var(--ing-ink)",
-                whiteSpace: { sm: "nowrap" },
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              Ingress Mission Day Badge Generator
-            </Typography>
-            <Typography
-              noWrap
-              sx={{
-                display: { xs: "none", lg: "block" },
-                fontFamily: MONO,
-                fontSize: 11.5,
-                color: "var(--ing-ink-55)",
-                letterSpacing: "0.02em",
-                mt: 0.25,
-              }}
-            >
-              {t("app.subtitle")}
-            </Typography>
-          </Box>
+          v{__APP_VERSION__}
+        </Link>
+        <Link href="https://github.com/imisshoenn/ingress-mission-day-badge-generator" target="_blank" rel="noopener" underline="hover">
+          {t("app.source")}
+        </Link>
+      </Stack>
+    </Stack>
+  );
 
-          <Box sx={{ flex: { xs: 1, sm: "none" } }} />
-
-          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.75, sm: 1 }, flex: "none", "& .MuiButton-root": { whiteSpace: "nowrap" } }}>
+  return (
+    <Box className="editor">
+      <header className="masthead">
+        <img src={BASE + (dark ? "brand/logo-256-dark.webp" : "brand/logo-256.webp")} alt="" width={36} height={36} />
+        <h1>
+          <span>Ingress Mission Day</span> Badge Generator
+        </h1>
+        {narrow ? (
+          <>
+            <IconButton aria-label={t("tab.label")} aria-haspopup="dialog" onClick={(e) => setSettings(e.currentTarget)}>
+              <SettingsOutlined />
+            </IconButton>
+            <Popover
+              open={!!settings}
+              anchorEl={settings}
+              onClose={() => setSettings(null)}
+              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+              transformOrigin={{ vertical: "top", horizontal: "right" }}
+            >
+              <Stack role="dialog" aria-label={t("tab.label")} spacing={2} sx={{ p: 2, maxWidth: 320 }}>
+                <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+                  {t("app.language")}
+                  <LanguageSwitch />
+                </Stack>
+                <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+                  {t("theme.label")}
+                  <ThemeModeSwitch />
+                </Stack>
+                {footer}
+              </Stack>
+            </Popover>
+          </>
+        ) : (
+          <>
             <LanguageSwitch />
             <ThemeModeSwitch />
-            {large ? (
-              <Button
-                variant="outlined"
-                onClick={browse}
-                startIcon={<UploadFileRounded sx={{ fontSize: "17px !important" }} />}
-                sx={{ height: SIZE.control, minHeight: SIZE.control, px: 1.75 }}
-              >
-                {t("app.addImages")}
-              </Button>
-            ) : (
-              <Tooltip title={t("app.addImages")}>
-                <IconButton
-                  onClick={browse}
-                  aria-label={t("app.addImages")}
-                  sx={{
-                    width: SIZE.control,
-                    height: SIZE.control,
-                    border: "1px solid var(--ing-border-strong)",
-                    color: "var(--ing-ink)",
-                    "&:hover": { borderColor: "var(--ing-border-solid)", bgcolor: "var(--ing-hover)" },
-                  }}
-                >
-                  <UploadFileRounded sx={{ fontSize: 18 }} />
-                </IconButton>
-              </Tooltip>
-            )}
-            {large ? (
-              <Button
-                variant="contained"
-                onClick={() => void download()}
-                disabled={busy || !activeReady}
-                startIcon={
-                  busy ? (
-                    <CircularProgress size={14} color="inherit" />
-                  ) : savedFlash ? (
-                    <CheckRounded sx={{ fontSize: "17px !important" }} />
-                  ) : (
-                    <DownloadRounded sx={{ fontSize: "17px !important" }} />
-                  )
-                }
-                endIcon={
-                  !busy && !savedFlash ? (
-                    <Box component="span" aria-hidden="true" sx={{ fontFamily: MONO, fontSize: 14, lineHeight: 1 }}>
-                      »
-                    </Box>
-                  ) : undefined
-                }
-                sx={{ height: SIZE.control, minHeight: SIZE.control, px: 2 }}
-              >
-                {busy ? t("export.rendering") : savedFlash ? t("toast.savedShort") : t("app.downloadPng")}
-              </Button>
-            ) : (
-              <Tooltip title={t("app.downloadPng")}>
-                <span>
-                  <IconButton
-                    onClick={() => void download()}
-                    disabled={busy || !activeReady}
-                    aria-label={t("app.downloadPng")}
-                    sx={{
-                      width: SIZE.control,
-                      height: SIZE.control,
-                      bgcolor: "var(--ing-ink)",
-                      color: "var(--ing-on-ink)",
-                      border: "1px solid var(--ing-border-solid)",
-                      "&:hover": { bgcolor: "var(--ing-res)", borderColor: "var(--ing-res)", color: "#FFFFFF" },
-                      "&.Mui-disabled": { bgcolor: "var(--ing-well)", borderColor: "var(--ing-border)", color: "var(--ing-ink-55)", opacity: 0.6 },
-                    }}
-                  >
-                    {savedFlash ? <CheckRounded sx={{ fontSize: 18 }} /> : <DownloadRounded sx={{ fontSize: 18 }} />}
-                  </IconButton>
-                </span>
-              </Tooltip>
-            )}
-          </Box>
-        </Box>
-
-        {/* Main 3-panel scanner workspace */}
-        {!assets ? (
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
-            {loadError ? (
-              <Typography color="error" sx={{ fontFamily: MONO }}>
-                {t("app.loadFailed", { error: loadError })}
-              </Typography>
-            ) : (
-              <>
-                <CircularProgress size={16} sx={{ color: "var(--ing-res)" }} />
-                <Typography sx={labelSx}>{t("app.loading")}</Typography>
-              </>
-            )}
-          </Stack>
-        ) : (
-          <Box
-            component="main"
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              display: "grid",
-              gap: { xs: 1.5, md: 1.75 },
-              gridTemplateColumns: { xs: "1fr", md: "minmax(0,1fr) 344px", lg: "268px minmax(0,1fr) 348px", xl: "288px minmax(0,1fr) 368px" },
-              gridTemplateRows: { md: "auto minmax(0,1fr)", lg: "minmax(0,1fr)" },
-              gridTemplateAreas: { xs: '"list" "stage" "inspector"', md: '"list inspector" "stage inspector"', lg: '"list stage inspector"' },
-            }}
-          >
-            <Tray sx={{ gridArea: "list", overflow: "hidden" }}>
-              <ImageList onAdd={browse} horizontal={!large} />
-            </Tray>
-
-            <Tray
-              component="section"
-              aria-label={t("app.editor")}
-              sx={{
-                gridArea: "stage",
-                gap: 1,
-                minHeight: { xs: "min(116vw, 76vh)", md: 0 },
-                overflow: "hidden",
-              }}
-            >
-              {/* Scanner telemetry bar */}
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  px: 0.25,
-                  flex: "none",
-                }}
-              >
-                <EyebrowPill tone={active?.status === "ready" ? "enl" : "res"} sx={{ maxWidth: "68%", overflow: "hidden" }}>
-                  <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {active?.status === "ready" ? active.name : t("app.editor")}
-                  </Box>
-                </EyebrowPill>
-                <TokenChip>512 × 512 PNG</TokenChip>
-              </Stack>
-
-              <InsetCard
-                className="ingress-grid-bg"
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  position: "relative",
-                  display: "flex",
-                  flexDirection: "column",
-                  overflow: "hidden",
-                  bgcolor: "var(--ing-well)",
-                }}
-              >
-                {/* Subtle tactical corner reticle marks */}
-                <Box
-                  aria-hidden="true"
-                  sx={{
-                    position: "absolute",
-                    inset: 8,
-                    pointerEvents: "none",
-                    zIndex: 1,
-                    "& > span": { position: "absolute", width: 10, height: 10, borderColor: "var(--ing-border-strong)", borderStyle: "solid", borderWidth: 0 },
-                  }}
-                >
-                  <span style={{ top: 0, left: 0, borderTopWidth: 1.5, borderLeftWidth: 1.5 }} />
-                  <span style={{ top: 0, right: 0, borderTopWidth: 1.5, borderRightWidth: 1.5 }} />
-                  <span style={{ bottom: 0, left: 0, borderBottomWidth: 1.5, borderLeftWidth: 1.5 }} />
-                  <span style={{ bottom: 0, right: 0, borderBottomWidth: 1.5, borderRightWidth: 1.5 }} />
-                </Box>
-                <Stage onEmptyClick={browse} />
-              </InsetCard>
-
-              <EditorToolbar />
-            </Tray>
-
-            <Tray sx={{ gridArea: "inspector", overflow: "hidden" }}>
-              <Inspector tab={tab} onTab={setTab} />
-            </Tray>
-          </Box>
+          </>
         )}
-
-        {/* Footer — ingress.com hairline legal & telemetry row */}
-        <Stack
-          component="footer"
-          direction={{ xs: "column", sm: "row" }}
-          spacing={1}
-          sx={{
-            flex: "none",
-            pt: 1,
-            borderTop: "1px solid var(--ing-border)",
-            alignItems: { sm: "center" },
-            justifyContent: "space-between",
-          }}
-        >
-          <Typography sx={{ ...labelSx, fontSize: 11.5, fontWeight: 400 }}>
-            {t("app.trademark")}
-          </Typography>
-          <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", flex: "none" }}>
-            <Link
-              href={`https://github.com/imisshoenn/ingress-mission-day-badge-generator/releases/tag/v${__APP_VERSION__}`}
-              target="_blank"
-              rel="noopener"
-              underline="none"
-            >
-              <TokenChip sx={{ "&:hover": { color: "var(--ing-ink)", borderColor: "var(--ing-border-solid)" } }}>
-                v{__APP_VERSION__}
-              </TokenChip>
-            </Link>
-            <Link
-              href="https://github.com/imisshoenn/ingress-mission-day-badge-generator"
-              target="_blank"
-              rel="noopener"
-              underline="hover"
-              sx={{
-                ...labelSx,
-                fontSize: 11.5,
-                textTransform: "uppercase",
-                color: "var(--ing-ink-75)",
-                "&:hover": { color: "var(--ing-res)" },
-                flex: "none",
-              }}
-            >
-              {t("app.source")}
-            </Link>
-          </Stack>
+        {narrow && (
+          <IconButton onClick={browse} aria-label={t("app.addImages")}>
+            <AddPhotoAlternateOutlined />
+          </IconButton>
+        )}
+        {(tab !== "export" || collapsed || library) && (
+          <Button variant="contained" onClick={() => void download()} disabled={busy || !activeReady} aria-label={t("app.downloadPng")}>
+            {busy ? <CircularProgress size={16} color="inherit" /> : savedFlash ? <CheckRounded /> : <DownloadRounded />}
+            {!narrow && (busy ? t("export.rendering") : savedFlash ? t("toast.savedShort") : t("app.downloadPng"))}
+          </Button>
+        )}
+      </header>
+      {!assets ? (
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
+          {loadError ? (
+            <Typography color="error" sx={{ fontFamily: MONO }}>
+              {t("app.loadFailed", { error: loadError })}
+            </Typography>
+          ) : (
+            <>
+              <CircularProgress size={16} sx={{ color: "var(--ing-res)" }} />
+              <Typography sx={labelSx}>{t("app.loading")}</Typography>
+            </>
+          )}
         </Stack>
-      </Box>
+      ) : (
+        <main className={collapsed ? "workspace collapsed" : "workspace"}>
+          {!narrow && (
+            <aside className="library">
+              <ImageList onAdd={browse} horizontal={!large} />
+            </aside>
+          )}
+          <section className="workbench" aria-label={t("app.editor")}>
+            <div className="readout">
+              <span>{!large && active?.name}</span>
+              <span>512 × 512 PNG</span>
+            </div>
+            <Stage />
+            {activeReady && (!narrow || collapsed || library || tab === "photo") && <EditorToolbar />}
+            {!active && (
+              <div className="start">
+                <Button variant="contained" onClick={browse}>
+                  {t("stage.choose")}
+                </Button>
+                <Button onClick={() => void loadSample()}>{t("stage.trySample")}</Button>
+              </div>
+            )}
+          </section>
+          <div className="inspector">
+            {narrow && (
+              <nav className="tools" aria-label={t("tab.label")}>
+                <button
+                  aria-expanded={library && !collapsed}
+                  onClick={() => {
+                    if (library) setCollapsed(!collapsed);
+                    else {
+                      setLibrary(true);
+                      setCollapsed(false);
+                    }
+                  }}
+                >
+                  <PhotoLibraryOutlined />
+                  {t("images.title")}
+                </button>
+                {(["photo", "text", "export"] as const).map((key) => {
+                  const selected = !library && tab === key;
+                  const Icon = { photo: TuneRounded, text: TitleRounded, export: DownloadRounded }[key];
+                  return (
+                    <button key={key} aria-expanded={selected && !collapsed} onClick={() => (selected ? setCollapsed(!collapsed) : openTab(key))}>
+                      <Icon />
+                      {t(`tab.${key}`)}
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
+            {!collapsed &&
+              (library && narrow ? <ImageList onAdd={browse} horizontal={false} /> : <Inspector tab={tab} onTab={openTab} compact={narrow} />)}
+          </div>
+        </main>
+      )}
+      {!narrow && footer}
 
       <input
         ref={fileInput}
@@ -499,19 +388,19 @@ export default function App() {
         }}
       />
 
-      <Backdrop open={dragging} sx={{ zIndex: (th) => th.zIndex.modal, pointerEvents: "none", bgcolor: "rgba(15,15,15,.72)", backdropFilter: "blur(6px)" }}>
+      <Backdrop
+        open={dragging}
+        sx={{ zIndex: (th) => th.zIndex.modal, pointerEvents: "none", bgcolor: "rgba(15,15,15,.72)", backdropFilter: "blur(6px)" }}
+      >
         <Tray sx={{ p: 1.5, maxWidth: 440, mx: 2, borderColor: "var(--ing-res)" }}>
-          <InsetCard sx={{ px: 5, py: 4, textAlign: "center", bgcolor: "var(--ing-bg)" }}>
-            <EyebrowPill sx={{ mb: 1.5 }}>// INCOMING MEDIA</EyebrowPill>
-            <Box sx={{ display: "grid", placeItems: "center", my: 0.75 }}>
-              <UploadFileRounded sx={{ fontSize: 36, color: "var(--ing-res)" }} />
+          <InsetCard sx={{ px: 4, py: 4, textAlign: "center", bgcolor: "var(--ing-bg)" }}>
+            <Box sx={{ display: "grid", placeItems: "center", my: 1 }}>
+              <AddPhotoAlternateOutlined sx={{ fontSize: 36, color: "var(--ing-res)" }} />
             </Box>
-            <Typography variant="h4" sx={{ mt: 1, fontSize: 24, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <Typography variant="h2" sx={{ mt: 1, fontSize: 24 }}>
               {t("app.dropToAdd")}
             </Typography>
-            <Typography sx={{ fontFamily: MONO, fontSize: 12, color: "var(--ing-ink-55)", mt: 1 }}>
-              {t("app.dropFormats")}
-            </Typography>
+            <Typography sx={{ fontFamily: MONO, fontSize: 12, color: "var(--ing-ink-55)", mt: 1 }}>{t("app.dropFormats")}</Typography>
           </InsetCard>
         </Tray>
       </Backdrop>

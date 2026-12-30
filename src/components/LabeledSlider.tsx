@@ -4,7 +4,7 @@ import Slider from "@mui/material/Slider";
 import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n";
-import { MONO } from "../theme";
+import { SANS, MONO } from "../theme";
 
 type Props = {
   label: string;
@@ -47,8 +47,8 @@ export function LabeledSlider(p: Props) {
           onDoubleClick={p.onReset}
           title={p.onReset ? t("slider.resetHint") : undefined}
           sx={{
-            fontFamily: MONO,
-            fontSize: 11.5,
+            fontFamily: SANS,
+            fontSize: 14,
             fontWeight: 500,
             color: "var(--ing-ink-75)",
             userSelect: "none",
@@ -62,12 +62,13 @@ export function LabeledSlider(p: Props) {
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 0.375,
+            gap: 0.5,
             px: 1,
-            height: 26,
-            borderRadius: "4px",
+            height: 30,
+            "@media (pointer: coarse)": { height: 44 },
+            borderRadius: "var(--radius-pill)",
             bgcolor: "var(--ing-well)",
-            border: "1px solid var(--ing-border-strong)",
+            border: "1px solid transparent",
             transition: "border-color .16s ease",
             "&:focus-within": { borderColor: "var(--ing-res)" },
           }}
@@ -79,10 +80,10 @@ export function LabeledSlider(p: Props) {
             onBlur={commitDraft}
             onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
             slotProps={{ input: { "aria-label": t("slider.value", { label: p.label }), inputMode: "decimal", style: { textAlign: "right", padding: 0 } } }}
-            sx={{ width: 44, fontFamily: MONO, fontSize: 11.5, fontWeight: 600, color: "var(--ing-ink)", fontVariantNumeric: "tabular-nums" }}
+            sx={{ width: 44, fontFamily: MONO, fontSize: 14, fontWeight: 600, color: "var(--ing-ink)", fontVariantNumeric: "tabular-nums" }}
           />
           {p.suffix && (
-            <Typography sx={{ fontFamily: MONO, fontSize: 10.5, color: "var(--ing-ink-55)" }}>{p.suffix}</Typography>
+            <Typography sx={{ fontFamily: MONO, fontSize: 12, color: "var(--ing-ink-55)" }}>{p.suffix}</Typography>
           )}
         </Box>
       </Box>
@@ -94,7 +95,7 @@ export function LabeledSlider(p: Props) {
         onChange={(_, v) => p.onChange(v as number)}
         onChangeCommitted={() => p.onCommit?.()}
         aria-label={p.label}
-        sx={{ mt: 0.25 }}
+        sx={{ mt: 0.5 }}
       />
     </Box>
   );

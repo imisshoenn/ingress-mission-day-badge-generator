@@ -18,7 +18,10 @@ import Stack from "@mui/material/Stack";
 import ToggleButton from "@mui/material/ToggleButton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import type { ReactNode } from "react";
+import MoreHorizRounded from "@mui/icons-material/MoreHorizRounded";
+import Popover from "@mui/material/Popover";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useState, type ReactNode } from "react";
 import { useT } from "../i18n";
 import { actions } from "../lib/actions";
 import { coverScale } from "../lib/geometry";
@@ -27,7 +30,19 @@ import { selectActive, selectTemplate, useStore } from "../lib/store";
 import { MONO, SIZE, TOUCH } from "../theme";
 import { labelSx } from "./Rule";
 
-function Tool({ title, onClick, disabled, active, children }: { title: string; onClick: () => void; disabled?: boolean; active?: boolean; children: ReactNode }) {
+function Tool({
+  title,
+  onClick,
+  disabled,
+  active,
+  children,
+}: {
+  title: string;
+  onClick: () => void;
+  disabled?: boolean;
+  active?: boolean;
+  children: ReactNode;
+}) {
   return (
     <Tooltip title={title}>
       <span>
@@ -56,13 +71,13 @@ function ViewToggle({ title, value, onChange, children }: { title: string; value
         sx={{
           border: "1px solid transparent !important",
           p: 0,
-          borderRadius: "4px",
+          borderRadius: "var(--radius-pill)",
           color: "var(--ing-ink-55)",
           "&:hover": { bgcolor: "var(--ing-hover)", color: "var(--ing-ink)" },
           "&.Mui-selected, &.Mui-selected:hover": {
             bgcolor: "var(--ing-res-soft)",
             color: "var(--ing-res)",
-            borderColor: "var(--ing-res) !important",
+            borderColor: "transparent !important",
           },
         }}
       >
@@ -82,49 +97,82 @@ export function EditorToolbar() {
   const ready = active?.status === "ready";
   const zoom = ready && tpl ? `${Math.round((active.transform.scale / coverScale(active, tpl.imageArea, 0)) * 100)}%` : "—";
   const set = useStore.setState;
+  const compact = useMediaQuery("(max-width: 1199.95px), (pointer: coarse)");
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const extra = (
+    <>
+      <Tool title={t("toolbar.rotateLeft", { key: combo(SHIFT, "[") })} onClick={() => actions.rotate(-90)} disabled={!ready}>
+        <RotateLeftRounded />
+      </Tool>
+      <Tool title={t("toolbar.rotateRight", { key: combo(SHIFT, "]") })} onClick={() => actions.rotate(90)} disabled={!ready}>
+        <RotateRightRounded />
+      </Tool>
+      <Tool title={t("toolbar.flipH")} onClick={() => actions.flip("h")} disabled={!ready} active={!!active?.transform.flipH}>
+        <FlipRounded />
+      </Tool>
+      <Tool title={t("toolbar.flipV")} onClick={() => actions.flip("v")} disabled={!ready} active={!!active?.transform.flipV}>
+        <FlipRounded sx={{ transform: "rotate(90deg)" }} />
+      </Tool>
+      <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 1 }} />
+      <Tool title={t("toolbar.fill")} onClick={actions.fill} disabled={!ready}>
+        <CropFreeRounded />
+      </Tool>
+      <Tool title={t("toolbar.fit")} onClick={actions.fit} disabled={!ready}>
+        <FitScreenRounded />
+      </Tool>
+      <Tool title={t("toolbar.center")} onClick={actions.center} disabled={!ready}>
+        <FilterCenterFocusRounded />
+      </Tool>
+      <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 1 }} />
+      <ViewToggle title={t("toolbar.ghost")} value={ghost} onChange={() => set({ ghost: !ghost })}>
+        <VisibilityOutlined />
+      </ViewToggle>
+      <ViewToggle title={t("toolbar.guides")} value={guides} onChange={() => set({ guides: !guides })}>
+        <GridOnRounded />
+      </ViewToggle>
+      <ViewToggle title={t("toolbar.snap", { alt: IS_MAC ? "⌥ Option" : "Alt" })} value={snap} onChange={() => set({ snap: !snap })}>
+        <CenterFocusStrongOutlined />
+      </ViewToggle>
+    </>
+  );
 
   return (
-    <Stack sx={{ alignItems: "center", gap: 0.75, flex: "none" }}>
+    <Stack sx={{ alignItems: "center", gap: 1, flex: "none" }}>
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: { xs: 0.25, lg: 0.125, xl: 0.25 },
-          px: 0.75,
+          gap: 0,
+          px: 1,
           py: 0.5,
           maxWidth: "100%",
-          flexWrap: "wrap",
+          flexWrap: "nowrap",
           justifyContent: "center",
-          borderRadius: "4px",
-          bgcolor: "var(--ing-well)",
-          border: "1px solid var(--ing-border-strong)",
+          borderRadius: "var(--radius-pill)",
+          bgcolor: "var(--ing-panel)",
+          border: "none",
           color: "var(--ing-ink-75)",
           "& .MuiIconButton-root, & .MuiToggleButton-root": {
             p: 0,
-            width: { xs: 32, lg: 30, xl: SIZE.pill },
+            width: { xs: 32, lg: 32, xl: SIZE.pill },
             height: SIZE.pill,
             minHeight: 0,
             [TOUCH]: { width: SIZE.touch, height: SIZE.touch },
           },
-          "& .MuiSvgIcon-root": { fontSize: 18 },
+          "& .MuiSvgIcon-root": { fontSize: 20 },
           "& .MuiIconButton-root": {
             color: "var(--ing-ink-75)",
-            borderRadius: "4px",
+            borderRadius: "var(--radius-pill)",
             "&:hover": { bgcolor: "var(--ing-hover)", color: "var(--ing-ink)" },
             "&.Mui-disabled": { color: "var(--ing-ink-55)", opacity: 0.32 },
           },
           "& .MuiDivider-root": { borderColor: "var(--ing-border)" },
-          // Phones: 8-column tactical keypad grid so the 15 controls sit in two clean rows (8 + 7).
-          "@media (max-width: 599.95px)": {
-            display: "grid",
-            gridTemplateColumns: "repeat(8, minmax(0, 1fr))",
-            justifyItems: "center",
-            gap: "4px 2px",
-            width: "100%",
-            p: 0.75,
-            "& .MuiDivider-root": { display: "none" },
-            "& > span": { display: "grid", placeItems: "center", width: "100%" },
-            "& .MuiIconButton-root, & .MuiToggleButton-root": { width: "100%", maxWidth: SIZE.touch, height: "auto", aspectRatio: "1" },
+          "@media (max-width: 1199.95px), (pointer: coarse)": {
+            flexWrap: "nowrap",
+            justifyContent: "center",
+            overflowX: "auto",
+            overscrollBehaviorX: "contain",
+            "& .MuiIconButton-root, & .MuiToggleButton-root": { width: 44, height: 44 },
           },
           "& > *": { flex: "none" },
         }}
@@ -137,7 +185,7 @@ export function EditorToolbar() {
         <Typography
           sx={{
             fontFamily: MONO,
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: 700,
             width: 44,
             textAlign: "center",
@@ -151,57 +199,50 @@ export function EditorToolbar() {
         <Tool title={t("toolbar.zoomIn")} onClick={() => actions.zoom(1.15)} disabled={!ready}>
           <ZoomInRounded />
         </Tool>
-        <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 0.75 }} />
-        <Tool title={t("toolbar.rotateLeft", { key: combo(SHIFT, "[") })} onClick={() => actions.rotate(-90)} disabled={!ready}>
-          <RotateLeftRounded />
-        </Tool>
-        <Tool title={t("toolbar.rotateRight", { key: combo(SHIFT, "]") })} onClick={() => actions.rotate(90)} disabled={!ready}>
-          <RotateRightRounded />
-        </Tool>
-        <Tool title={t("toolbar.flipH")} onClick={() => actions.flip("h")} disabled={!ready} active={!!active?.transform.flipH}>
-          <FlipRounded />
-        </Tool>
-        <Tool title={t("toolbar.flipV")} onClick={() => actions.flip("v")} disabled={!ready} active={!!active?.transform.flipV}>
-          <FlipRounded sx={{ transform: "rotate(90deg)" }} />
-        </Tool>
-        <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 0.75 }} />
-        <Tool title={t("toolbar.fill")} onClick={actions.fill} disabled={!ready}>
-          <CropFreeRounded />
-        </Tool>
-        <Tool title={t("toolbar.fit")} onClick={actions.fit} disabled={!ready}>
-          <FitScreenRounded />
-        </Tool>
-        <Tool title={t("toolbar.center")} onClick={actions.center} disabled={!ready}>
-          <FilterCenterFocusRounded />
-        </Tool>
-        <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 0.75 }} />
+        <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 1 }} />
         <Tool title={t("toolbar.undo", { key: combo(MOD, "Z") })} onClick={actions.undo} disabled={!active?.canUndo}>
           <UndoRounded />
         </Tool>
-        <Tool title={t("toolbar.redo", { key: IS_MAC ? combo(SHIFT, MOD, "Z") : combo(MOD, "Y") })} onClick={actions.redo} disabled={!active?.canRedo}>
+        <Tool
+          title={t("toolbar.redo", { key: IS_MAC ? combo(SHIFT, MOD, "Z") : combo(MOD, "Y") })}
+          onClick={actions.redo}
+          disabled={!active?.canRedo}
+        >
           <RedoRounded />
         </Tool>
-        <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 0.75 }} />
-        <ViewToggle title={t("toolbar.ghost")} value={ghost} onChange={() => set({ ghost: !ghost })}>
-          <VisibilityOutlined />
-        </ViewToggle>
-        <ViewToggle title={t("toolbar.guides")} value={guides} onChange={() => set({ guides: !guides })}>
-          <GridOnRounded />
-        </ViewToggle>
-        <ViewToggle title={t("toolbar.snap", { alt: IS_MAC ? "⌥ Option" : "Alt" })} value={snap} onChange={() => set({ snap: !snap })}>
-          <CenterFocusStrongOutlined />
-        </ViewToggle>
+        <Divider orientation="vertical" flexItem sx={{ mx: { xs: 0, xl: 0.5 }, my: 1 }} />
+        {compact ? (
+          <>
+            <IconButton aria-label={t("toolbar.label")} aria-expanded={!!anchor} aria-haspopup="dialog" onClick={(e) => setAnchor(e.currentTarget)}>
+              <MoreHorizRounded />
+            </IconButton>
+            <Popover
+              open={!!anchor}
+              anchorEl={anchor}
+              onClose={() => setAnchor(null)}
+              anchorOrigin={{ vertical: "top", horizontal: "right" }}
+              transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+            >
+              <Box className="extra-tools" role="dialog" aria-label={t("toolbar.label")}>
+                {extra}
+              </Box>
+            </Popover>
+          </>
+        ) : (
+          extra
+        )}
       </Box>
       {ready && (
         <Typography
           sx={{
             ...labelSx,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 400,
             color: "var(--ing-ink-55)",
             textAlign: "center",
             textWrap: "balance",
-            display: { xs: "none", md: "block" },
+            display: { xs: "none", lg: "block" },
+            [TOUCH]: { display: "none" },
           }}
         >
           {t("toolbar.hint", { alt: IS_MAC ? "⌥ Option" : "Alt" })}

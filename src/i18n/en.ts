@@ -9,7 +9,7 @@ export const en = {
   "app.editor": "Editor",
   "app.trademark":
     "Ingress and Ingress Mission Day are trademarks of Niantic Spatial, Inc. Not affiliated with or endorsed by Niantic Spatial. Images never leave your browser.",
-  "app.source": "Source (MIT) ↗",
+  "app.source": "Source ↗",
   "app.dropToAdd": "Drop to add",
   "app.dropFormats": "JPEG, PNG, WebP, AVIF, TIFF, PSD and more",
   "app.language": "Language",

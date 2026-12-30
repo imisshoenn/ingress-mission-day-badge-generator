@@ -28,14 +28,15 @@
   font-display: swap;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
 }
 
 .stage-canvas {
   display: block;
   touch-action: none;
-  border-radius: 4px;
 }
 .stage-canvas.grab {
   cursor: grab;
@@ -47,13 +48,329 @@ html, body, #root {
   display: block;
 }
 
-/* Subtle tactical dot grid for the scanner stage background */
-.ingress-grid-bg {
-  background-image: radial-gradient(var(--ing-grid-dot) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--ing-border-strong) transparent;
+}
+
+.editor {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --shadow-tool: 0 4px 16px rgb(0 0 0 / 0.08);
+  height: var(--editor-height, 100dvh);
+  container: editor / size;
+  display: flex;
+  flex-direction: column;
+  background: var(--ing-panel);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.masthead {
+  display: flex;
+  align-items: center;
+  padding: var(--space-12) var(--space-24);
+  gap: var(--space-12);
+}
+.masthead h1 {
+  flex: 1;
+  font:
+    600 20px/24px Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.masthead h1 span {
+  display: block;
+  font:
+    700 12px/16px Orbitron,
+    sans-serif;
+  letter-spacing: 0.035em;
+}
+.masthead .MuiButton-root {
+  gap: var(--space-8);
+}
+.masthead .MuiButton-root svg {
+  font-size: 20px;
+}
+.editor > footer {
+  padding: var(--space-8) var(--space-24);
+}
+.workspace {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template: "library bench controls" minmax(0, 1fr) / clamp(246px, 19vw, 312px) minmax(0, 1fr) clamp(336px, 24vw, 390px);
+}
+.library {
+  grid-area: library;
+  padding: var(--space-16);
+  min-width: 0;
+}
+.library > div > div:first-child {
+  padding-inline: var(--space-8);
+}
+.inspector {
+  grid-area: controls;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-16) var(--space-8);
+}
+.inspector > div > div:first-child:has(> [role="radiogroup"]) {
+  margin: 0 var(--space-4);
+}
+.workbench {
+  grid-area: bench;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-16);
+  gap: var(--space-8);
+  background: var(--ing-panel);
+}
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  font:
+    500 12px/20px "JetBrains Mono",
+    monospace;
+  color: var(--ing-ink-75);
+  white-space: nowrap;
+}
+.readout > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workbench [role="toolbar"] {
+  box-shadow:
+    var(--shadow-tool),
+    0 0 0 1px var(--ing-border);
+}
+.sample {
+  background: transparent;
+  position: absolute;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.sample img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+.extra-tools {
+  padding: var(--space-8);
+  display: grid;
+  grid-template-columns: repeat(4, 48px);
+  gap: var(--space-4);
+}
+.extra-tools .MuiDivider-root {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 1px;
+  border: none;
+  background: var(--ing-border);
+}
+.extra-tools button {
+  width: 48px;
+  height: 44px;
+  padding: 0;
+}
+.extra-tools svg {
+  font-size: 20px;
+}
+
+.workbench .stage-canvas {
+  position: relative;
+}
+@media (max-height: 650px) {
+  .editor > footer {
+    font-size: 12px;
+    padding-block: var(--space-4);
+  }
+  .workbench [role="toolbar"] + p {
+    display: none;
+  }
+}
+@media (max-width: 1199.95px) and (min-width: 900px) {
+  .workspace {
+    grid-template: "library controls" 154px "bench controls" minmax(0, 1fr) / minmax(0, 1fr) 336px;
+  }
+  .library {
+    padding: var(--space-4) var(--space-12);
+  }
+}
+@media (max-width: 899.95px) {
+  .masthead {
+    padding: var(--space-8) var(--space-12);
+    gap: var(--space-4);
+  }
+  .masthead h1 {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .masthead h1 span {
+    font-size: 10px;
+  }
+  .masthead img {
+    width: 30px;
+    height: 30px;
+  }
+  .masthead .MuiButton-root,
+  .masthead .MuiIconButton-root {
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .masthead .MuiButton-root svg {
+    font-size: 24px;
+  }
+  .workspace {
+    grid-template: "bench" minmax(0, 1fr) "controls" min(42%, 385px) / minmax(0, 1fr);
+  }
+  .workspace.collapsed {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .workbench {
+    border: 0;
+    padding: var(--space-8) var(--space-12);
+    gap: 0;
+  }
+  .readout {
+    font-size: 12px;
+  }
+
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+  .inspector > div {
+    padding: 0 var(--space-8);
+  }
+  .inspector input:not([type="range"]) {
+    font-size: 16px;
+  }
+  .inspector .MuiInputBase-root {
+    min-height: 40px;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: var(--space-4);
+
+    gap: 0;
+  }
+  .tools button {
+    background: none;
+    border: 0;
+    color: var(--ing-ink-75);
+    font:
+      600 12px/16px Inter,
+      system-ui,
+      sans-serif;
+    min-height: 52px;
+    border-radius: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    cursor: pointer;
+  }
+  .tools button svg {
+    font-size: 20px;
+  }
+  .tools button[aria-expanded="true"] svg {
+    box-shadow: 0 0 0 4px var(--ing-res-soft);
+    background: var(--ing-res-soft);
+    border-radius: 50%;
+  }
+  .tools button[aria-expanded="true"] {
+    color: var(--ing-res);
+  }
+}
+@media (max-width: 899.95px) and (orientation: landscape) and (max-height: 560px) {
+  .workspace.collapsed {
+    grid-template: "bench" minmax(0, 1fr) "controls" auto / minmax(0, 1fr);
+  }
+  .workspace {
+    grid-template: "bench controls" minmax(0, 1fr) / minmax(0, 1fr) min(46vw, 340px);
+  }
+  .masthead {
+    padding-block: 0;
+  }
+  .readout {
+    display: none;
+  }
+  .collapsed .tools button {
+    flex-direction: row;
+    min-height: 44px;
+  }
+  .workbench {
+    padding: var(--space-4);
+  }
+}
+@media (max-width: 359px) {
+  .masthead img {
+    display: none;
+  }
+  .tools button {
+    font-size: 12px;
+  }
+  .workbench [role="toolbar"] {
+    gap: 0;
+    padding-inline: var(--space-4);
+  }
+  .start .MuiButton-root {
+    font-size: 12px;
+    padding-inline: var(--space-8);
+  }
+}
+@media (pointer: coarse) {
+  .editor .MuiSlider-root {
+    padding-block: 0;
+    height: 44px;
+  }
+  .editor .MuiSlider-rail,
+  .editor .MuiSlider-track {
+    height: 4px;
+  }
+  .editor .MuiFormControlLabel-root,
+  .editor .MuiButton-root {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+@container editor (width < 900px) and (height < 560px) and (orientation: portrait) {
+  .workspace:not(.collapsed) {
+    grid-template-rows: minmax(0, 1fr) 54%;
+  }
+  .workbench .readout {
+    display: none;
+  }
 }

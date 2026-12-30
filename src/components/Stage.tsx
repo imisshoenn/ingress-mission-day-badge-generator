@@ -1,26 +1,24 @@
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
-import Typography from "@mui/material/Typography";
+
 import { useColorScheme } from "@mui/material/styles";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "../i18n";
 import { MAX_ZOOM, MIN_ZOOM } from "../lib/actions";
 import { areaCenter, clamp, coverScale, fillTransform, rotateAt, zoomAt } from "../lib/geometry";
-import { combo, IS_MAC, MOD } from "../lib/keys";
+import { IS_MAC } from "../lib/keys";
 import { clipRect, drawPicture, drawScene } from "../lib/render";
 import { sceneFor } from "../lib/scene";
 import { commit, loadSample, selectActive, selectTemplate, setTransform, useStore, type Item } from "../lib/store";
 import type { Point, Transform } from "../lib/types";
-import { DISPLAY, GUIDE_RGB, GUIDE_RGB_DARK, MONO } from "../theme";
-import { EyebrowPill } from "./Tray";
+import { GUIDE_RGB, GUIDE_RGB_DARK, MONO } from "../theme";
 
 /** Template units of pasteboard around the badge, so parts of the photo outside it stay visible and grabbable. */
 const PAD = 64;
 
 type Gesture = { start: Transform; pointers: Map<number, Point>; origin: Map<number, Point> };
 
-export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
+export function Stage() {
   const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -44,7 +42,7 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
   // ---- sizing ------------------------------------------------------------------
   useLayoutEffect(() => {
     const el = wrap.current!;
-    const ro = new ResizeObserver(([e]) => setCssSize(Math.max(160, Math.floor(Math.min(e.contentRect.width, e.contentRect.height)))));
+    const ro = new ResizeObserver(([e]) => setCssSize(Math.max(1, Math.floor(Math.min(e.contentRect.width, e.contentRect.height)))));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -209,7 +207,10 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
       setTransform(l.item.id, tr);
     } else {
       const [a, b] = ids;
-      const p1 = g.pointers.get(a)!, p2 = g.pointers.get(b)!, o1 = g.origin.get(a)!, o2 = g.origin.get(b)!;
+      const p1 = g.pointers.get(a)!,
+        p2 = g.pointers.get(b)!,
+        o1 = g.origin.get(a)!,
+        o2 = g.origin.get(b)!;
       const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
       const mid0 = { x: (o1.x + o2.x) / 2, y: (o1.y + o2.y) / 2 };
       const d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
@@ -248,7 +249,11 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
       const p = toTemplate(e);
       const lines = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
       if (e.altKey) setTransform(l.item.id, rotateAt(l.item.transform, p, (e.deltaY || e.deltaX) * lines * 0.15));
-      else setTransform(l.item.id, clampZoom(l.item, l.template.imageArea, l.item.transform, p, Math.exp(-e.deltaY * lines * (e.ctrlKey ? 0.01 : 0.0015))));
+      else
+        setTransform(
+          l.item.id,
+          clampZoom(l.item, l.template.imageArea, l.item.transform, p, Math.exp(-e.deltaY * lines * (e.ctrlKey ? 0.01 : 0.0015))),
+        );
       setInteracting(true);
       clearTimeout(wheelTimer.current);
       wheelTimer.current = window.setTimeout(() => {
@@ -268,12 +273,14 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
     commit(l.item.id);
   };
 
-  const area = tpl?.imageArea ?? { x: 0, y: 0, w: 800, h: 460 };
   const pct = (n: number) => `${(n / view) * 100}%`;
   const ready = active?.status === "ready";
 
   return (
-    <Box ref={wrap} sx={{ flex: 1, minHeight: 0, display: "grid", placeItems: "center", p: { xs: 1, md: 2 } }}>
+    <Box
+      ref={wrap}
+      sx={{ flex: 1, minHeight: 0, display: "grid", gridTemplate: "minmax(0,1fr) / minmax(0,1fr)", placeItems: "center", position: "relative", p: 1 }}
+    >
       <Box sx={{ position: "relative", width: cssSize, height: cssSize }}>
         <canvas
           ref={canvas}
@@ -287,80 +294,20 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
           onPointerCancel={onPointerUp}
           onDoubleClick={onDoubleClick}
         />
-        {!active && (
-          // Ingress.com tactical hero dropzone inside the badge aperture
-          <Box
-            data-layer="overlay"
-            onClick={onEmptyClick}
-            sx={{
-              position: "absolute",
-              left: pct(area.x + PAD),
-              top: pct(area.y + PAD),
-              width: pct(area.w),
-              height: pct(area.h),
-              containerType: "size",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 1.25,
-              p: 2,
-              overflow: "hidden",
-              textAlign: "center",
-              cursor: "pointer",
-              borderRadius: "4px",
-              border: "1px dashed var(--ing-border-strong)",
-              bgcolor: "var(--ing-panel)",
-              transition: "border-color .18s ease, background-color .18s ease",
-              "&:hover": { borderColor: "var(--ing-res)" },
-              "@container (max-height: 250px)": { "& .opt-tall": { display: "none" } },
-              "@container (max-height: 150px)": { "& .opt-mid": { display: "none" } },
-              "@container (max-width: 320px)": { "& .opt-wide": { display: "none" } },
+        {!active && tpl && (
+          <button
+            className="sample"
+            aria-label={t("stage.trySample")}
+            onClick={() => void loadSample()}
+            style={{
+              left: pct(tpl.imageArea.x + PAD),
+              top: pct(tpl.imageArea.y + PAD),
+              width: pct(tpl.imageArea.w),
+              height: pct(tpl.imageArea.h),
             }}
           >
-            <EyebrowPill className="opt-tall">{t("stage.startHere")}</EyebrowPill>
-            <Typography
-              variant="h3"
-              sx={{
-                fontFamily: DISPLAY,
-                fontSize: "clamp(18px, 6.2cqw, 30px)",
-                fontWeight: 700,
-                lineHeight: 1.15,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: "var(--ing-ink)",
-              }}
-            >
-              {t("stage.dropPhoto")}
-            </Typography>
-            <Typography className="opt-mid" sx={{ fontFamily: MONO, color: "var(--ing-ink-75)", fontSize: 12.5 }}>
-              {t("stage.orPaste", { key: combo(MOD, "V") })}
-            </Typography>
-            <Box
-              sx={{
-                display: "grid",
-                gridAutoFlow: "column",
-                gridAutoColumns: "1fr",
-                gap: 1,
-                mt: 0.5,
-                "& .MuiButton-root": { whiteSpace: "nowrap" },
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Button className="opt-wide" variant="contained" size="small" onClick={onEmptyClick}>
-                {t("stage.choose")}
-              </Button>
-              <Button variant="outlined" size="small" onClick={() => void loadSample()}>
-                {t("stage.trySample")}
-              </Button>
-            </Box>
-            <Typography
-              className="opt-tall"
-              sx={{ fontFamily: MONO, fontSize: 10.5, color: "var(--ing-ink-55)", px: 1.5, letterSpacing: "0.04em" }}
-            >
-              JPEG · PNG · WEBP · AVIF · GIF · TIFF · BMP · SVG · PSD
-            </Typography>
-          </Box>
+            <img src={import.meta.env.BASE_URL + "samples/beijing-skyline.svg"} alt="" />
+          </button>
         )}
         {active?.status === "loading" && (
           <Box
@@ -370,18 +317,18 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
               top: "30%",
               transform: "translate(-50%,-50%)",
               display: "flex",
-              gap: 1.25,
+              gap: 1.5,
               alignItems: "center",
-              px: 1.75,
-              py: 0.875,
-              borderRadius: "4px",
+              px: 2,
+              py: 1,
+              borderRadius: "var(--radius-pill)",
               bgcolor: "var(--ing-ink)",
               color: "var(--ing-on-ink)",
               border: "1px solid var(--ing-border-solid)",
               fontFamily: MONO,
               fontSize: 12,
               fontWeight: 600,
-              textTransform: "uppercase",
+
               letterSpacing: "0.06em",
             }}
           >

@@ -11,7 +11,6 @@ import { useState } from "react";
 import { LANGS, setLang, useLang, useT } from "../i18n";
 import { MONO, SIZE } from "../theme";
 
-/** Language menu framed in ingress.com's exact footer language toggle style (globe + label + chevron). */
 export function LanguageSwitch() {
   const t = useT();
   const lang = useLang((s) => s.lang);
@@ -28,11 +27,12 @@ export function LanguageSwitch() {
           aria-expanded={!!anchor}
           sx={{
             height: SIZE.control,
-            px: 1.25,
-            gap: 0.625,
-            borderRadius: "4px",
+            "@media (pointer: coarse)": { minHeight: SIZE.touch },
+            px: 1.5,
+            gap: 0.5,
+            borderRadius: "var(--radius-pill)",
             bgcolor: "transparent",
-            border: "1px solid var(--ing-border-strong)",
+            border: 0,
             color: "var(--ing-ink)",
             fontFamily: MONO,
             fontSize: 12,
@@ -53,7 +53,7 @@ export function LanguageSwitch() {
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slotProps={{ paper: { sx: { mt: 0.75, minWidth: 176, p: 0.5 } } }}
+        slotProps={{ paper: { sx: { mt: 1, minWidth: 176, p: 0.5 } } }}
       >
         {LANGS.map((l) => (
           <MenuItem
@@ -65,9 +65,10 @@ export function LanguageSwitch() {
               setAnchor(null);
             }}
             sx={{
-              borderRadius: "3px",
+              borderRadius: "var(--radius-pill)",
+              "@media (pointer: coarse)": { minHeight: 44 },
               fontFamily: MONO,
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: l.value === lang ? 700 : 400,
               color: l.value === lang ? "var(--ing-ink)" : "var(--ing-ink-75)",
               "&:hover": { bgcolor: "var(--ing-hover)", color: "var(--ing-ink)" },

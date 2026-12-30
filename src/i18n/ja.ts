@@ -10,7 +10,7 @@ export const ja: Dict = {
   "app.editor": "エディタ",
   "app.trademark":
     "Ingress および Ingress Mission Day は Niantic Spatial, Inc. の商標です。本ツールは Niantic Spatial とは関係がなく、承認を受けたものではありません。画像がブラウザの外に送信されることはありません。",
-  "app.source": "ソースコード (MIT) ↗",
+  "app.source": "ソースコード ↗",
   "app.dropToAdd": "ドロップして追加",
   "app.dropFormats": "JPEG、PNG、WebP、AVIF、TIFF、PSD などに対応",
   "app.language": "言語",
