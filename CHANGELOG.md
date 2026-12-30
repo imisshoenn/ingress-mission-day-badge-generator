@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2
+
+- Keep toolbar icons and the badge preview in place when switching languages.
+- Use one language menu with a checkmark for the current choice and a flat preview surface.
+- Edit slider values directly by tapping the number or its unit.
+
 ## 1.4.1
 
 - Round the preview workspace and keep its shadow inside the curved edge. Badge artwork and exported PNGs stay square.
