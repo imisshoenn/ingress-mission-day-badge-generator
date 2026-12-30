@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3
+
+- Leave an 8 px gap between the settings button and its menu on phones and tablets, matching the language menu.
+
 ## 1.4.2
 
 - Keep toolbar icons and the badge preview in place when switching languages.

@@ -272,6 +272,7 @@ export default function App() {
             </IconButton>
             <Popover
               open={!!settings}
+              slotProps={{ paper: { sx: { mt: "var(--ds-space-8)" } } }}
               anchorEl={settings}
               onClose={() => setSettings(null)}
               anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
