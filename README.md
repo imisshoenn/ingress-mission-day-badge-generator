@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="https://imisshoenn.com/projects/ingress-mission-day-badge-generator/#demo">Preview a badge title</a> &nbsp;·&nbsp;
   <a href="https://md.ingress.observer/">Open editor</a> &nbsp;·&nbsp;
   <a href="https://md.ingress.observer/?sample">Try the Beijing sample</a> &nbsp;·&nbsp;
   <a href="#prepare-a-set">Batch export</a> &nbsp;·&nbsp;
