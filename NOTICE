@@ -5,3 +5,5 @@ Third-party assets in this repository are not covered by the MITNC license in LI
 - public/templates/md-without-partner.png: the Ingress Mission Day badge template,
   provided by Niantic Spatial, Inc. Ingress and Ingress Mission Day are trademarks
   of Niantic Spatial, Inc.
+
+- public/fonts/google-sans-*.woff2: Google Sans Flex and Google Sans Code, SIL OFL 1.1. See the corresponding LICENSE files alongside the fonts.

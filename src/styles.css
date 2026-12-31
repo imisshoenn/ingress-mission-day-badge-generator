@@ -1,4 +1,16 @@
 @import "./tokens.css";
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("/fonts/google-sans-flex.woff2") format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Google Sans Code";
+  src: url("/fonts/google-sans-code.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
 
 /* Bundled Orbitron weights (SIL OFL) for display headings and badge telemetry, mirroring ingress.com's geometric display voice. */
 @font-face {
@@ -81,7 +93,7 @@ body,
 .masthead h1 {
   flex: 1;
   font:
-    600 20px/24px Inter,
+    600 20px/24px "Google Sans Flex",
     system-ui,
     sans-serif;
   letter-spacing: -0.03em;
@@ -167,7 +179,7 @@ body,
   justify-content: space-between;
   gap: var(--space-16);
   font:
-    500 12px/20px "JetBrains Mono",
+    500 12px/20px "Google Sans Code",
     monospace;
   color: var(--ing-ink-75);
   white-space: nowrap;
@@ -301,7 +313,7 @@ body,
     padding: 0;
     border: 0;
     color: var(--ing-ink-75);
-    font: 600 12px/16px Inter, system-ui, sans-serif;
+    font: 600 12px/16px "Google Sans Flex", system-ui, sans-serif;
     min-height: var(--ds-nav);
     display: flex;
     flex-direction: column;

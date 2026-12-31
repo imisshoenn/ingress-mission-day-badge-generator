@@ -1,12 +1,12 @@
 import type { Lang } from "./i18n";
 
 /**
- * Fonts from Google Fonts. Latin (Inter) is linked in index.html; the CJK family for the current
+ * Latin fonts are bundled locally; the CJK family for the current
  * language is added here, and again when the language changes. Google splits CJK fonts by unicode-range,
  * so a page only downloads the slices it shows. One variable font covers weights 400–700.
- * zh-Hant follows Hong Kong: Noto Sans HK. The CSP allows fonts.googleapis.com (CSS) and fonts.gstatic.com (files).
+ * zh-Hant follows Hong Kong: Chiron Hei HK. The CSP allows fonts.googleapis.com (CSS) and fonts.gstatic.com (files).
  */
-const FAMILY: Partial<Record<Lang, string>> = { ja: "Noto+Sans+JP", "zh-Hant": "Noto+Sans+HK", "zh-Hans": "Noto+Sans+SC" };
+const FAMILY: Partial<Record<Lang, string>> = { ja: "Noto+Sans+JP", "zh-Hant": "Chiron+Hei+HK", "zh-Hans": "Noto+Sans+SC" };
 
 const loaded = new Set<string>();
 export function loadFonts(lang: Lang) {

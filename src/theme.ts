@@ -2,14 +2,14 @@ import { createTheme } from "@mui/material/styles";
 
 const CJK = {
   ja: '"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo UI", Meiryo, "Noto Sans CJK JP"',
-  "zh-Hant": '"Noto Sans HK", "PingFang HK", "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK HK", "Noto Sans TC"',
+  "zh-Hant": '"Chiron Hei HK", "PingFang HK", "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK HK", "Noto Sans TC"',
   "zh-Hans": '"Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"',
 } as const;
 const CJK_EN = `${CJK.ja}, ${CJK["zh-Hant"]}, ${CJK["zh-Hans"]}`;
 
-export const SANS = '"Inter", var(--cjk), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-export const MONO = '"JetBrains Mono", var(--cjk), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-export const DISPLAY = '"Orbitron", "JetBrains Mono", var(--cjk), sans-serif';
+export const SANS = '"Google Sans Flex", var(--cjk), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+export const MONO = '"Google Sans Code", var(--cjk), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+export const DISPLAY = '"Orbitron", "Google Sans Code", var(--cjk), sans-serif';
 const forLang = (l: string) => `html:lang(${l}), body [lang]:lang(${l})`;
 
 export const SIZE = { control: 40, pill: 36, touch: 48 } as const;
@@ -102,12 +102,12 @@ const cssVars = (c: (typeof COLORS)["light"] | (typeof COLORS)["dark"]) => ({
   "--ing-error-soft": c.errorSoft,
   "--shadow-overlay": "var(--ds-shadow-overlay)",
   "--action": "var(--ds-accent)",
-  "--action-hover": "#FF8955",
+  "--action-hover": "color-mix(in srgb, var(--ds-accent), var(--ds-on-accent) 10%)",
   "--on-action": "var(--ds-on-accent)",
   "--radius-pill": "var(--ds-radius-pill)",
 });
 
-const HEADING = { fontFamily: DISPLAY, fontWeight: 700, letterSpacing: "0.02em" };
+const HEADING = { fontFamily: SANS, fontWeight: 500, letterSpacing: "normal" };
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: "class" },
@@ -155,7 +155,7 @@ export const theme = createTheme({
     subtitle2: { fontWeight: 600 },
     body1: { fontFamily: SANS, lineHeight: 1.5 },
     body2: { fontFamily: SANS, lineHeight: 20 / 14 },
-    button: { fontFamily: SANS, textTransform: "none", fontWeight: 600, fontSize: 14, letterSpacing: "normal" },
+    button: { fontFamily: SANS, textTransform: "none", fontWeight: 500, fontSize: 14, letterSpacing: "normal" },
     overline: { fontFamily: SANS, textTransform: "none", fontWeight: 600, fontSize: 12, letterSpacing: "0.08em", lineHeight: 1.4 },
   },
   components: {
@@ -227,7 +227,7 @@ export const theme = createTheme({
           color: "var(--ing-ink-75)",
           "&:hover": { backgroundColor: "var(--ing-hover)", color: "var(--ing-ink)" },
         },
-        sizeLarge: { minHeight: 44, fontSize: 14, paddingInline: 24 },
+        sizeLarge: { minHeight: 48, fontSize: 14, paddingInline: 24 },
         sizeSmall: { minHeight: SIZE.pill, paddingInline: 12, fontSize: 14 },
       },
     },
