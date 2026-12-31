@@ -24,7 +24,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/editor-light.png" width="850" alt="Beijing skyline in the Mission Day badge editor in light mode">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png">
+    <img src="docs/screenshots/editor-light.png" width="850" alt="Beijing skyline in the Mission Day badge editor">
+  </picture>
 </p>
 
 ## Make your first badge
@@ -40,11 +43,7 @@ The editor uses the Mission Day template without a partner logo.
   <a href="https://md.ingress.observer/?sample"><img src="docs/screenshots/badge-sample.png" width="256" alt="Beijing 2027 badge exported from the sample photo"></a>
 </p>
 
-### Dark mode and touch controls
-
-<p align="center">
-  <img src="docs/screenshots/editor-dark.png" width="820" alt="Desktop badge editor in dark mode">
-</p>
+### Touch controls
 
 On a phone, tap the active tool to collapse its panel.
 
@@ -52,11 +51,16 @@ On a phone, tap the active tool to collapse its panel.
   <img src="docs/screenshots/mobile-dark.png" width="280" alt="Phone editor with controls below the photo">
 </p>
 
+<details>
+<summary>More screenshots · Tablet editor</summary>
+
 On a tablet, switch tools from the rail.
 
 <p align="center">
   <img src="docs/screenshots/tablet-light.png" width="600" alt="Tablet editor with the tool rail beside the badge">
 </p>
+
+</details>
 
 Choose English, [繁體中文](https://md.ingress.observer/?lang=zh-Hant), [简体中文](https://md.ingress.observer/?lang=zh-Hans) or [日本語](https://md.ingress.observer/?lang=ja).
 
